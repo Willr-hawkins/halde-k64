@@ -1,15 +1,20 @@
-from django.db import models
+import re
+
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
+from django.db import models
 from django.db.models import Q
 
 HEX_COLOUR_REGEX = r"^#[0-9A-Fa-f]{6}$"
 
 hex_colour_validator = RegexValidator(
     regex=HEX_COLOUR_REGEX,
-    message="Enter a colour as # followed by siz hex digits, e.g. #3A3B3E.",
+    message="Enter a colour as # followed by six hex digits, e.g. #3A3B3E.",
 )
 
 zero_to_one = [MinValueValidator(0), MaxValueValidator(1)]
+
+# Matches a bracketed placeholder such as [WATTS] or [H × W × D mm]
+PLACEHOLDER_PATTERN = re.compile(r"\[[^\]]+\]")
 
 
 class Product(models.Model):
@@ -140,3 +145,83 @@ class Part(models.Model):
     def explode_offset(self):
         """The offset as [x, y, z], ready to hand to a Three.js Vector3."""
         return [self.explode_offset_x, self.explode_offset_y, self.explode_offset_z]
+    
+
+class SpecGroup(models.TextChoices):
+    """ Headings the spec sheet is grouped under on the Specs page. """
+
+    GRINDING = "grinding", "Grinding"
+    DOSING = "dosing", "Dosing"
+    POWER = "power", "Power"
+    BUILD = "build", "Build"
+
+
+class Spec(models.Model):
+    """ One row of the spec sheet. Unknown figures stay as bracketed placeholders, e.g. [WATTS]. """ 
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="specs")
+    label = models.CharField(max_length=60)
+    value = models.CharField(max_length=120)
+    group = models.CharField(max_length=20, choices=SpecGroup)
+    order = models.PositiveSmallIntegerField(default=0)
+    show_on_launch_page = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["product", "order", "label"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "label"],
+                name="spec_unique_label_per_product",
+                violation_error_message="This product already has a spec with this label.",
+            ),
+            models.CheckConstraint(
+                condition=Q(group__in=SpecGroup.values),
+                name="spec_group_is_known",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.label}: {self.value}"
+
+    @property
+    def has_placeholder(self):
+        """True if the value still contains a bracketed placeholder, e.g. [WATTS]."""
+        return PLACEHOLDER_PATTERN.search(self.value) is not None
+    
+
+class BrewMethod(models.Model):
+    """
+    A brew method on the grind dial. Dial position is where the collar sits, from
+    0 (finest) to 1 (coarsest). Particle size is in microns and drives the particle canvas.
+    """
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="brew_methods")
+    name = models.CharField(max_length=40)
+    grind_description = models.CharField(max_length=40)
+    dial_position = models.FloatField(validators=zero_to_one)
+    particle_size = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)],
+        help_text="Typical particle size in microns, e.g. 250 for espresso.",
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["product", "order", "dial_position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "name"],
+                name="brewmethod_unique_name_per_product",
+                violation_error_message="This product already has a brew method with this name.",
+            ),
+            models.CheckConstraint(
+                condition=Q(dial_position__gte=0, dial_position__lte=1),
+                name="brewmethod_dial_position_0_to_1",
+            ),
+            models.CheckConstraint(
+                condition=Q(particle_size__gte=1),
+                name="brewmethod_particle_size_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

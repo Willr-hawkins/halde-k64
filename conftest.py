@@ -62,3 +62,40 @@ def make_part(product):
         return Part.objects.create(**values)
 
     return _make_part
+
+
+@pytest.fixture
+def make_spec(product):
+    """Factory: make_spec(label="Weight", value="[KG]") creates a valid spec."""
+    from product.models import Spec, SpecGroup
+
+    def _make_spec(**overrides):
+        values = {
+            "product": product,
+            "label": "Burrs",
+            "value": "64 mm flat, hardened steel",
+            "group": SpecGroup.GRINDING,
+        }
+        values.update(overrides)
+        return Spec.objects.create(**values)
+
+    return _make_spec
+
+
+@pytest.fixture
+def make_brew_method(product):
+    """Factory: make_brew_method(name="Pour-over", dial_position=0.8) creates a valid brew method."""
+    from product.models import BrewMethod
+
+    def _make_brew_method(**overrides):
+        values = {
+            "product": product,
+            "name": "Espresso",
+            "grind_description": "Fine",
+            "dial_position": 0.2,
+            "particle_size": 250,
+        }
+        values.update(overrides)
+        return BrewMethod.objects.create(**values)
+
+    return _make_brew_method
