@@ -93,3 +93,26 @@
   /* ---------- Radius ---------- */
   --radius-card: 1.25rem;             /* 20px */
 }
+
+
+/* ---------- Base ---------- */
+@layer base {
+  /* Smooth scrolling for the nav anchors, only if the visitor hasn't asked for reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Visible focus for keyboard users: brass ring, clear of the element */
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
+
+
+  ::selection {
+    background-color: var(--color-brass);
+    color: var(--color-bg);
+  }
+}

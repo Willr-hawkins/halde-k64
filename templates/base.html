@@ -6,15 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="csrf-token" content="{{ csrf_token }}">
+
   <title>{% block title %}Halde K64{% endblock %}</title>
+
+  {% block meta %}
+  <meta name="description" content="The Halde K64: a single-dose 64 mm flat-burr espresso grinder. A fictional product launch by Will Hawkins.">
+  {% endblock %}
 
   {% include "partials/fonts.html" %}
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+  {% block extra_head %}{% endblock %}
 
   <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
   <script type="module" src="{% static 'js/htmx-csrf.js' %}"></script>
 </head>
 <body class="bg-bg text-ink font-sans text-body antialiased">
-  {% block content %}{% endblock %}
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-nav focus:font-semibold focus:text-bg">Skip to content</a>
+
+  {% include "partials/navbar.html" %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>
