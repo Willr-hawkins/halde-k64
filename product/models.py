@@ -39,7 +39,7 @@ class Finish(models.Model):
     Three.js MeshPhysicalMaterial directly, so finsihes can be changed without JS.
     """
 
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="finish")
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="finishes")
     name = models.CharField(max_length=40)
     slug = models.SlugField(max_length=40)
     body_colour = models.CharField(max_length=7, validators=[hex_colour_validator])
