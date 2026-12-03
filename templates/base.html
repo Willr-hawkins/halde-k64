@@ -1,0 +1,20 @@
+{% load static %}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Halde K64{% endblock %}</title>
+
+  {% include "partials/fonts.html" %}
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+  <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
+  <script type="module" src="{% static 'js/htmx-csrf.js' %}"></script>
+</head>
+<body class="bg-bg text-ink font-sans text-body antialiased">
+  {% block content %}{% endblock %}
+</body>
+</html>

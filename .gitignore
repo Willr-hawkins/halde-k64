@@ -19,6 +19,7 @@ db.sqlite3
 
 # Node / Tailwind
 node_modules/
+/static/css/output.css
 
 # Testing
 .pytest_cache/
