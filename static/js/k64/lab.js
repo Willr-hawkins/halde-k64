@@ -4,23 +4,39 @@
 
 import * as THREE from "three";
 
+import { mesh, part, ring, roundedCyl } from "./geometry.js";
 import { createStage } from "./stage.js";
 
 const container = document.querySelector("[data-lab-stage]");
 const stage = createStage(container);
 
-// A mesh is a geometry (the shape) plus a material (the surface)
-const geometry = new THREE.CylinderGeometry(0.75, 0.75, 2.56, 64);
+// Still no lights, so MeshNormalMaterial for now
 const material = new THREE.MeshNormalMaterial();
-const cylinder = new THREE.Mesh(geometry, material);
 
-// CylinderGeometry is centred on its middle, so lift it by half its height to sit on y = 0
-cylinder.position.y = 1.28;
-stage.scene.add(cylinder);
+// A part, like the K64's adjustment collar: resting 2 units up, exploding 1 unit higher
+const collar = part(stage.scene, "collar", [0, 2, 0], [0, 1, 0]);
 
-// Turn slowly, so we can see the loop running. Speed is in radians per second.
-stage.onFrame((delta) => {
-  cylinder.rotation.y += delta * 0.6;
+// A bevelled disc, built by spinning an outline
+mesh(roundedCyl(0.86, 0.36, 0.05), material, collar.group);
+
+// Knurling: 150 thin ridges around the disc's edge
+const ridges = ring(collar.group, 150, 0.862, 0, new THREE.BoxGeometry(0.016, 0.2, 0.018), material);
+
+// A ring of 8 chunkier boxes underneath, twisted, like burr teeth
+ring(collar.group, 8, 0.45, -0.3, new THREE.BoxGeometry(0.2, 0.06, 0.06), material, 1.0);
+
+// Local vs world position: the ridge's position is relative to the collar group
+const worldPosition = new THREE.Vector3();
+console.log("Ridge local position:", ridges[0].position.toArray());
+console.log("Ridge world position:", ridges[0].getWorldPosition(worldPosition).toArray());
+
+stage.onFrame((delta, elapsed) => {
+  // Spin the whole group: every child turns with it
+  collar.group.rotation.y += delta * 0.4;
+
+  // Move between home and home + offset, like a slow explode and reassemble
+  const amount = (Math.sin(elapsed) + 1) / 2; // 0 → 1 → 0
+  collar.group.position.copy(collar.home).addScaledVector(collar.offset, amount);
 });
 
 stage.start();
