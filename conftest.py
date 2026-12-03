@@ -99,3 +99,16 @@ def make_brew_method(product):
         return BrewMethod.objects.create(**values)
 
     return _make_brew_method
+
+
+@pytest.fixture
+def make_signup(db):
+    """ Factory: make_signup(email="someone@example.com) creates a valid waitlist signup. """
+    from waitlist.models import WaitlistSignup
+
+    def _make_signup(**overrides):
+        values = {"email": "will@example.com", "consent": True}
+        values.update(overrides)
+        return WaitlistSignup.objects.create(**values)
+    
+    return _make_signup
