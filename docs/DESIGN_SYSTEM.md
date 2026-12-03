@@ -51,7 +51,7 @@ Never put muted or brass text on line or line-strong backgrounds.
 | heading | 36 → 60px | Section h2 |
 | display | 44 → 84px | Hero h1 |
 | mega | 48 → 120px | Pre-order heading |
-| ghost | 160 → 440px | Background K64 |
+| backdrop | 160 → 440px | Background K64 (not "ghost": that name belongs to the colour) |
 
 ## Spacing and layout
 

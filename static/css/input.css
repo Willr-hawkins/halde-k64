@@ -76,9 +76,10 @@
   --text-mega--line-height: 0.9;
   --text-mega--letter-spacing: -0.03em;
 
-  --text-ghost: clamp(10rem, 30vw, 27.5rem);                  /* 160 → 440px: background K64 */
-  --text-ghost--line-height: 0.85;
-  --text-ghost--letter-spacing: -0.02em;
+  /* Named "backdrop", not "ghost": --color-ghost already owns the text-ghost class */
+  --text-backdrop: clamp(10rem, 30vw, 27.5rem);               /* 160 → 440px: background K64 */
+  --text-backdrop--line-height: 0.85;
+  --text-backdrop--letter-spacing: -0.02em;
 
   /* ---------- Letter spacing ---------- */
   --tracking-label: 0.14em;
@@ -96,6 +97,16 @@
 
   /* ---------- Radius ---------- */
   --radius-card: 1.25rem;             /* 20px */
+
+  /* ---------- Motion ---------- */
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 }
 
 
@@ -114,9 +125,40 @@
     outline-offset: 3px;
   }
 
-
   ::selection {
     background-color: var(--color-brass);
     color: var(--color-bg);
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  /*
+    The giant K64 behind the hero grinder. Starts condensed and stretches to
+    expanded as the hero scrolls away, driven by scroll position in CSS alone.
+    Browsers without scroll-driven animations, and visitors who prefer reduced
+    motion, get the static expanded version.
+  */
+  .hero-k64 {
+    font-stretch: 125%;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-k64 {
+        animation: k64-stretch linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 65vh;
+      }
+    }
+  }
+}
+
+@keyframes k64-stretch {
+  from {
+    font-stretch: 62%;
+  }
+  to {
+    font-stretch: 125%;
   }
 }

@@ -66,3 +66,69 @@ export function setFinish(materials, finish) {
   materials.body.clearcoat = finish.clearcoat;
   materials.logo.color.set(finish.logo_colour);
 }
+
+function setFinishValues(materials, values) {
+  materials.body.color.copy(values.body);
+  materials.logo.color.copy(values.logo);
+  materials.body.metalness = values.metalness;
+  materials.body.roughness = values.roughness;
+  materials.body.clearcoat = values.clearcoat;
+}
+
+/*
+  Eases the body and logo from one finish to the next instead of snapping.
+  Call set(finish) when a swatch is picked and update(delta) every frame.
+*/
+export function createFinishTransition(materials, { speed = 8 } = {}) {
+  const target = {
+    body: new THREE.Color(),
+    logo: new THREE.Color(),
+    metalness: 0,
+    roughness: 0,
+    clearcoat: 0,
+  };
+  let moving = false;
+
+  function set(finish, { instant = false } = {}) {
+    target.body.set(finish.body_colour);
+    target.logo.set(finish.logo_colour);
+    target.metalness = finish.metalness;
+    target.roughness = finish.roughness;
+    target.clearcoat = finish.clearcoat;
+
+    if (instant) {
+      setFinish(materials, finish);
+      moving = false;
+    } else {
+      moving = true;
+    }
+  }
+
+  function update(delta) {
+    if (!moving) return;
+
+    const t = 1 - Math.exp(-speed * delta); // same feel at any frame rate
+    const body = materials.body;
+    body.color.lerp(target.body, t);
+    materials.logo.color.lerp(target.logo, t);
+    body.metalness += (target.metalness - body.metalness) * t;
+    body.roughness += (target.roughness - body.roughness) * t;
+    body.clearcoat += (target.clearcoat - body.clearcoat) * t;
+
+    // Snap and stop once the difference is too small to see
+    const remaining =
+      Math.abs(body.color.r - target.body.r) +
+      Math.abs(body.color.g - target.body.g) +
+      Math.abs(body.color.b - target.body.b) +
+      Math.abs(body.metalness - target.metalness) +
+      Math.abs(body.roughness - target.roughness) +
+      Math.abs(body.clearcoat - target.clearcoat);
+
+    if (remaining < 0.003) {
+      setFinishValues(materials, target);
+      moving = false;
+    }
+  }
+
+  return { set, update };
+}

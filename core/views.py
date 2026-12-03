@@ -7,9 +7,21 @@ from product.models import Product
 EMPTY_GRINDER_DATA = {"finishes": [], "parts": []}
 
 
+def get_grinder_data(product):
+    return product.grinder_data() if product else EMPTY_GRINDER_DATA
+
+
 def home(request):
-    """Placeholder launch page. Replaced in Base templates & partials."""
-    return render(request, "core/home.html")
+    """The launch page."""
+    product = Product.objects.filter(is_active=True).first()
+    grinder_data = get_grinder_data(product)
+    default_finish = next((f for f in grinder_data["finishes"] if f["is_default"]), None)
+
+    return render(request, "core/home.html", {
+        "product": product,
+        "grinder_data": grinder_data,
+        "default_finish": default_finish,
+    })
 
 
 def three_check(request):
@@ -18,6 +30,4 @@ def three_check(request):
         raise Http404
 
     product = Product.objects.filter(is_active=True).first()
-    grinder_data = product.grinder_data() if product else EMPTY_GRINDER_DATA
-
-    return render(request, "core/three_check.html", {"grinder_data": grinder_data})
+    return render(request, "core/three_check.html", {"grinder_data": get_grinder_data(product)})

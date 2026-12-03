@@ -3,6 +3,7 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertTemplateUsed
 
 
+@pytest.mark.django_db
 class TestHomePage:
     def test_home_page_loads(self, client):
         response = client.get(reverse("core:home"))
@@ -14,6 +15,7 @@ class TestHomePage:
         assertTemplateUsed(response, "base.html")
         assertTemplateUsed(response, "partials/navbar.html")
         assertTemplateUsed(response, "partials/footer.html")
+        assertTemplateUsed(response, "partials/grinder_poster.html")
 
     def test_home_page_has_accessibility_landmarks(self, client):
         response = client.get(reverse("core:home"))
@@ -29,9 +31,51 @@ class TestHomePage:
         response = client.get(reverse("core:home"))
         assertContains(response, "A fictional brand")
 
-    def test_home_page_does_not_load_three(self, client):
+    def test_three_is_never_loaded_eagerly(self, client):
         response = client.get(reverse("core:home"))
-        assertNotContains(response, "importmap")
+        content = response.content.decode()
+        # Three.js is only mentioned inside the import map, never as a <script src>
+        assert 'src="/static/vendor/three' not in content
+        assertContains(response, "js/k64/hero-boot.js")
+        assertNotContains(response, "js/k64/hero.js")
+
+    def test_works_with_no_product(self, client):
+        response = client.get(reverse("core:home"))
+        assert response.context["grinder_data"] == {"finishes": [], "parts": []}
+        assertContains(response, "Every particle, accounted for.")
+        assertNotContains(response, "data-finish-swatch")
+
+
+@pytest.mark.django_db
+class TestHomeHero:
+    @pytest.fixture
+    def finishes(self, make_finish):
+        make_finish(name="Graphite", slug="graphite", is_default=True, order=0)
+        make_finish(name="Bone", slug="bone", body_colour="#DCD5C8", order=1)
+
+    def test_copy_comes_from_the_product(self, client, product, finishes):
+        response = client.get(reverse("core:home"))
+        assertContains(response, product.tagline)
+        assertContains(response, product.summary)
+
+    def test_a_swatch_per_finish_with_default_pressed(self, client, finishes):
+        response = client.get(reverse("core:home"))
+        assertContains(response, 'data-finish-swatch="graphite" aria-pressed="true"')
+        assertContains(response, 'data-finish-swatch="bone" aria-pressed="false"')
+        assertContains(response, 'aria-label="Bone finish"')
+
+    def test_poster_painted_in_the_default_finish(self, client, finishes):
+        response = client.get(reverse("core:home"))
+        assertContains(response, 'fill="#3A3B3E" data-poster-body')
+
+    def test_grinder_data_for_the_3d_model(self, client, finishes):
+        response = client.get(reverse("core:home"))
+        assert [f["slug"] for f in response.context["grinder_data"]["finishes"]] == ["graphite", "bone"]
+        assertContains(response, '<script id="grinder-data" type="application/json">')
+
+    def test_backdrop_k64_is_hidden_from_screen_readers(self, client, finishes):
+        response = client.get(reverse("core:home"))
+        assertContains(response, '<p aria-hidden="true" class="hero-k64')
 
 
 class TestThreeCheckPage:

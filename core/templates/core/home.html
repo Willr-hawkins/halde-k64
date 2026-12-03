@@ -1,12 +1,57 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Halde K64 · Single-doe flat-burr grinder{% endblock %}
+{% block title %}Halde K64 · Single-dose flat-burr grinder{% endblock %}
+
+{% block extra_head %}
+  {% include "partials/three_importmap.html" %}
+{% endblock %}
 
 {% block content %}
-<section id="top" class="mx-auto max-w-page px-section-x py-section-y">
-  <p class="font-mono text-label tracking-label text-brass">NEW · HALDE K64</p>
-  <h1 class="mt-4 text-display font-extrabold font-stretch-112%">Every particle,<br>accounted for.</h1>
-  <p class="mt-6 max-w-xl text-lead text-muted">A single-dose flat-burr grinder for people who weigh their beans and taste the difference.</p>
+<section id="top" data-hero aria-labelledby="hero-heading" class="relative overflow-clip">
+  <div class="relative mx-auto max-w-page px-section-x pt-6 pb-section-y">
+
+    {# Giant K64 behind the grinder: decorative, stretches as you scroll #}
+    <p aria-hidden="true" class="hero-k64 pointer-events-none absolute inset-x-0 top-10 text-center text-backdrop font-black text-ghost select-none">K64</p>
+
+    <div class="relative flex flex-col items-center gap-4">
+      <p class="font-mono text-label tracking-label text-brass motion-safe:animate-rise">NEW · HALDE K64</p>
+
+      {# The stage keeps a fixed size, so swapping the poster for the 3D canvas never moves the page #}
+      <div data-hero-stage role="img" aria-label="The Halde K64 espresso grinder{% if default_finish %} in {{ default_finish.name }}{% endif %}"
+           class="group relative h-[min(64vh,620px)] min-h-96 w-full [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
+        {% include "partials/grinder_poster.html" with finish=default_finish %}
+      </div>
+
+      {% if grinder_data.finishes %}
+      <div class="flex items-center gap-4 motion-safe:animate-rise motion-safe:[animation-delay:150ms]">
+        <div role="group" aria-label="Finish" class="flex items-center gap-3">
+          {% for finish in grinder_data.finishes %}
+          <button type="button" data-finish-swatch="{{ finish.slug }}" aria-pressed="{% if finish.is_default %}true{% else %}false{% endif %}" aria-label="{{ finish.name }} finish"
+                  class="grid size-11 place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-shadow hover:ring-line-strong aria-pressed:ring-brass">
+            <svg viewBox="0 0 40 40" class="size-10" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="{{ finish.body_colour }}"></circle></svg>
+          </button>
+          {% endfor %}
+        </div>
+        <span data-finish-name aria-live="polite" class="min-w-20 font-mono text-label text-muted">{{ default_finish.name }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="relative mt-section-head flex flex-wrap items-end justify-between gap-section-gap">
+      <h1 id="hero-heading" class="max-w-3xl flex-[1_1_32rem] text-balance text-display font-extrabold font-stretch-112% motion-safe:animate-rise motion-safe:[animation-delay:250ms]">
+        {{ product.tagline|default:"Every particle, accounted for." }}
+      </h1>
+      <div class="flex max-w-md flex-[1_1_20rem] flex-col gap-5 motion-safe:animate-rise motion-safe:[animation-delay:350ms]">
+        <p class="text-lead text-muted">{{ product.summary|default:"A single-dose flat-burr grinder for people who weigh their beans and taste the difference." }}</p>
+        <ul class="flex flex-wrap gap-2 font-mono text-label">
+          <li class="rounded-full border border-line-strong px-3.5 py-2">64 mm flat burrs</li>
+          <li class="rounded-full border border-line-strong px-3.5 py-2">Stepless</li>
+          <li class="rounded-full border border-line-strong px-3.5 py-2">Single dose</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="inside" aria-labelledby="inside-heading" class="border-t border-line">
@@ -34,4 +79,10 @@
     <h2 id="order-heading" class="text-mega font-black font-stretch-125%">Pre-order<br>the K64.</h2>
   </div>
 </section>
+
+{{ grinder_data|json_script:"grinder-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/k64/hero-boot.js' %}"></script>
 {% endblock %}
