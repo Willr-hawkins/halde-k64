@@ -18,7 +18,7 @@ PLACEHOLDER_PATTERN = re.compile(r"\[[^\]]+\]")
 
 
 class Product(models.Model):
-    """ The grinder being launched. One row for the k64, but nothing assumes only one. """
+    """The grinder being launched. One row for the K64, but nothing assumes only one."""
 
     name = models.CharField(max_length=80)
     slug = models.SlugField(max_length=80, unique=True)
@@ -31,12 +31,32 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
-    
+
+    def grinder_data(self):
+        """Everything the Three.js model needs, ready for json_script."""
+        return {
+            "finishes": list(
+                self.finishes.values(
+                    "name", "slug", "body_colour", "logo_colour",
+                    "metalness", "roughness", "clearcoat", "is_default",
+                )
+            ),
+            "parts": [
+                {
+                    "key": part.key,
+                    "number": part.number,
+                    "title": part.title,
+                    "explode_offset": part.explode_offset,
+                }
+                for part in self.parts.all()
+            ],
+        }
+
 
 class Finish(models.Model):
-    """ 
-    A colourway for the grinder body. The colour and material values feed the 
-    Three.js MeshPhysicalMaterial directly, so finsihes can be changed without JS.
+    """
+    A colourway for the grinder body. The colour and material values feed the
+    Three.js MeshPhysicalMaterial directly, so finishes can be changed without JS.
     """
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="finishes")
@@ -79,16 +99,16 @@ class Finish(models.Model):
 
     def __str__(self):
         return self.name
-    
+
     def save(self, *args, **kwargs):
-        # Store colours in one consistent form: #3A3B3E, #3a3b3e
+        # Store colours in one consistent form: #3A3B3E, never #3a3b3e
         self.body_colour = self.body_colour.upper()
         self.logo_colour = self.logo_colour.upper()
         super().save(*args, **kwargs)
 
 
 class PartKey(models.TextChoices):
-    """ The ids of the parts in the Three.js model. Change only alongside JS. """
+    """The ids of the parts in the Three.js model. Change only alongside the JS."""
 
     LID = "lid", "Bellows lid"
     BELLOWS = "bellows", "Bellows"
@@ -145,10 +165,10 @@ class Part(models.Model):
     def explode_offset(self):
         """The offset as [x, y, z], ready to hand to a Three.js Vector3."""
         return [self.explode_offset_x, self.explode_offset_y, self.explode_offset_z]
-    
+
 
 class SpecGroup(models.TextChoices):
-    """ Headings the spec sheet is grouped under on the Specs page. """
+    """Headings the spec sheet is grouped under on the Specs page."""
 
     GRINDING = "grinding", "Grinding"
     DOSING = "dosing", "Dosing"
@@ -157,7 +177,7 @@ class SpecGroup(models.TextChoices):
 
 
 class Spec(models.Model):
-    """ One row of the spec sheet. Unknown figures stay as bracketed placeholders, e.g. [WATTS]. """ 
+    """One row of the spec sheet. Unknown figures stay as bracketed placeholders, e.g. [WATTS]."""
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="specs")
     label = models.CharField(max_length=60)
@@ -187,7 +207,7 @@ class Spec(models.Model):
     def has_placeholder(self):
         """True if the value still contains a bracketed placeholder, e.g. [WATTS]."""
         return PLACEHOLDER_PATTERN.search(self.value) is not None
-    
+
 
 class BrewMethod(models.Model):
     """

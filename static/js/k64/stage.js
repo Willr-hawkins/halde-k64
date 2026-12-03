@@ -7,7 +7,10 @@
 
 import * as THREE from "three";
 
-export function createStage(container, { fov = 32, cameraPosition = [7, 4.6, 10], target = [0, 1.3, 0] } = {}) {
+// A slightly wider lens on narrow screens, so the whole grinder fits
+const responsiveFov = (width) => (width < 600 ? 40 : 32);
+
+export function createStage(container, { fov = responsiveFov, cameraPosition = [7, 4.6, 10], target = [0, 2.2, 0] } = {}) {
   // Renderer: draws the scene onto a <canvas>
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -17,7 +20,7 @@ export function createStage(container, { fov = 32, cameraPosition = [7, 4.6, 10]
   const scene = new THREE.Scene();
 
   // Camera: where we look from, and how wide the view is
-  const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(...cameraPosition);
   camera.lookAt(...target);
 
@@ -26,6 +29,7 @@ export function createStage(container, { fov = 32, cameraPosition = [7, 4.6, 10]
     if (width === 0 || height === 0) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    camera.fov = typeof fov === "function" ? fov(width) : fov;
     camera.updateProjectionMatrix();
   }
 

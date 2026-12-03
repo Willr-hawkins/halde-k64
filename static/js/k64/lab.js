@@ -1,52 +1,57 @@
 /*
-  Three.js lab: the test scene for Sprint 2. Not used by the real site.
+  Three.js lab: the full K64 with finish buttons and an explode slider. Not used by the real site.
 */
 
-import * as THREE from "three";
-
 import { addControls } from "./controls.js";
-import { mesh, part, ring, roundedCyl } from "./geometry.js";
 import { addLighting } from "./lighting.js";
-import { createMaterials, setFinish } from "./materials.js";
+import { createFraming } from "./framing.js";
+import { createGrinder } from "./model/grinder.js";
+import { damp, ease, prefersReducedMotion } from "./motion.js";
 import { createStage } from "./stage.js";
 import { pauseWhenHidden } from "./support.js";
 
 export function startLab(container) {
-  const finishes = JSON.parse(document.getElementById("finish-data").textContent);
+  const data = JSON.parse(document.getElementById("grinder-data").textContent);
 
   const stage = createStage(container);
-  addLighting(stage);
-  addControls(stage);
-  const materials = createMaterials();
+  const lighting = addLighting(stage);
+  const controls = addControls(stage);
 
-  // A simplified K64: body, adjustment collar and lid
-  const model = new THREE.Group();
-  stage.scene.add(model);
+  const grinder = createGrinder(data);
+  stage.scene.add(grinder.group);
+  const frameGrinder = createFraming(stage, controls, grinder);
 
-  const body = part(model, "body", [0, 0, 0], [0, 0, 0]);
-  mesh(roundedCyl(0.75, 2.56, 0.12), materials.body, body.group, 0, 1.28, 0);
-
-  const collar = part(model, "collar", [0, 2.74, 0], [0, 0.6, 0]);
-  mesh(roundedCyl(0.86, 0.36, 0.05), materials.brushed, collar.group);
-  ring(collar.group, 150, 0.862, -0.02, new THREE.BoxGeometry(0.016, 0.2, 0.018), materials.brushed);
-  mesh(new THREE.BoxGeometry(0.03, 0.006, 0.16), materials.amber, collar.group, 0, 0.182, 0.74);
-
-  const lid = part(model, "lid", [0, 3.04, 0], [0, 1.2, 0]);
-  mesh(roundedCyl(0.72, 0.16, 0.05), materials.black, lid.group);
-  mesh(roundedCyl(0.32, 0.04, 0.012), materials.body, lid.group, 0, 0.085, 0);
-
-  // Finish buttons: apply a finish from the database and mark it pressed
+  // Finish buttons
   const buttons = document.querySelectorAll("[data-finish]");
-
-  function applyFinish(slug) {
-    const finish = finishes.find((f) => f.slug === slug);
-    if (!finish) return;
-    setFinish(materials, finish);
+  function showFinish(slug) {
+    grinder.setFinish(slug);
     buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.finish === slug)));
   }
+  buttons.forEach((button) => button.addEventListener("click", () => showFinish(button.dataset.finish)));
+  if (grinder.defaultFinish) showFinish(grinder.defaultFinish.slug);
 
-  buttons.forEach((button) => button.addEventListener("click", () => applyFinish(button.dataset.finish)));
-  applyFinish((finishes.find((f) => f.is_default) ?? finishes[0])?.slug);
+  // Explode slider: the model eases towards the slider's value
+  const slider = document.querySelector("[data-explode]");
+  let target = 0;
+  let amount = 0;
+  slider?.addEventListener("input", () => {
+    target = slider.value / 100;
+  });
+
+  stage.onFrame((delta) => {
+    amount = prefersReducedMotion() ? target : damp(amount, target, 6, delta);
+    const eased = ease(amount);
+    grinder.setExplode(eased);
+    frameGrinder(eased); // pull back and re-centre so every part stays in shot
+    lighting.contactShadow.material.opacity = 1 - eased * 0.35;
+  });
+
+  // Draw calls and triangles for one frame, logged once for the performance check
+  setTimeout(() => {
+    stage.renderer.render(stage.scene, stage.camera);
+    const { calls, triangles } = stage.renderer.info.render;
+    console.log(`K64: ${calls} draw calls, ${triangles.toLocaleString()} triangles per frame`);
+  }, 1000);
 
   pauseWhenHidden(stage, container);
 }

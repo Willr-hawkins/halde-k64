@@ -50,20 +50,21 @@ class TestThreeCheckPage:
         assert response.status_code == 404
 
     @pytest.mark.django_db
-    def test_passes_finishes_as_json(self, client, settings, make_finish):
+    def test_passes_grinder_data_as_json(self, client, settings, make_finish, make_part):
         settings.DEBUG = True
         make_finish(is_default=True)
+        make_part()
         response = client.get(reverse("core:three_check"))
-        assert response.context["finishes"] == [{
-            "name": "Graphite", "slug": "graphite", "body_colour": "#3A3B3E", "logo_colour": "#C9C6C0",
-            "metalness": 0.5, "roughness": 0.42, "clearcoat": 0.35, "is_default": True,
-        }]
-        assertContains(response, '<script id="finish-data" type="application/json">')
+        data = response.context["grinder_data"]
+        assert [f["slug"] for f in data["finishes"]] == ["graphite"]
+        assert [p["key"] for p in data["parts"]] == ["lid"]
+        assertContains(response, '<script id="grinder-data" type="application/json">')
         assertContains(response, 'data-finish="graphite"')
+        assertContains(response, "data-explode")
 
     @pytest.mark.django_db
     def test_works_with_no_product(self, client, settings):
         settings.DEBUG = True
         response = client.get(reverse("core:three_check"))
-        assert response.context["finishes"] == []
+        assert response.context["grinder_data"] == {"finishes": [], "parts": []}
         assertContains(response, "seed_data")

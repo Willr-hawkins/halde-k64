@@ -12,23 +12,30 @@
   <p class="font-mono text-label tracking-label text-brass">DEV LAB</p>
   <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Three.js lab</h1>
 
-  <div data-lab-stage class="mt-10 h-[70vh] min-h-96 cursor-grab overflow-hidden rounded-card border border-line bg-panel active:cursor-grabbing [&>canvas]:block [&>canvas]:size-full"></div>
+  <div data-lab-stage class="mt-10 h-[70vh] min-h-96 cursor-grab active:cursor-grabbing [&>canvas]:block [&>canvas]:size-full"></div>
 
   <p data-lab-fallback hidden class="mt-10 rounded-card border border-line bg-panel p-8 text-muted">
     The 3D model needs WebGL, which isn't available in this browser.
   </p>
 
-  {% if finishes %}
-  <div role="group" aria-label="Finish" class="mt-6 flex flex-wrap gap-3">
-    {% for finish in finishes %}
-    <button type="button" data-finish="{{ finish.slug }}" aria-pressed="false" class="min-h-11 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">{{ finish.name }}</button>
-    {% endfor %}
+  {% if grinder_data.finishes %}
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-6">
+    <div role="group" aria-label="Finish" class="flex flex-wrap gap-3">
+      {% for finish in grinder_data.finishes %}
+      <button type="button" data-finish="{{ finish.slug }}" aria-pressed="false" class="min-h-11 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">{{ finish.name }}</button>
+      {% endfor %}
+    </div>
+
+    <label class="flex items-center gap-4 font-mono text-label tracking-label text-muted">
+      EXPLODE
+      <input type="range" min="0" max="100" value="0" data-explode class="h-11 w-56 accent-brass">
+    </label>
   </div>
   {% else %}
-  <p class="mt-6 text-muted">No finishes yet. Run <code class="font-mono">python manage.py seed_data</code>.</p>
+  <p class="mt-6 text-muted">No product data yet. Run <code class="font-mono">python manage.py seed_data</code>.</p>
   {% endif %}
 </section>
-{{ finishes|json_script:"finish-data" }}
+{{ grinder_data|json_script:"grinder-data" }}
 {% endblock %}
 
 {% block scripts %}

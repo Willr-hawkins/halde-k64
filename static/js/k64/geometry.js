@@ -6,7 +6,6 @@ import * as THREE from "three";
 
 /*
   A mesh with shadows switched on, added to a parent at a local position.
-  Shadows do nothing until the lights in Sprint 2 task 4 cast them.
 */
 export function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {
   const object = new THREE.Mesh(geometry, material);
@@ -57,19 +56,26 @@ export function roundedCyl(radius, height, bevel, segments = 96) {
 /*
   Places `count` copies of a shape evenly around a circle of `radius`, at height `y`.
   Each copy is turned to face outwards; `twist` adds an extra turn on top (radians).
-  All copies share one geometry and one material.
+
+  Uses one InstancedMesh, so all the copies are drawn in a single draw call:
+  150 knurling ridges cost the graphics card about the same as one box.
 */
 export function ring(parent, count, radius, y, geometry, material, twist = 0) {
-  const copies = [];
+  const instances = new THREE.InstancedMesh(geometry, material, count);
+  const placer = new THREE.Object3D();
 
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2;
-    const copy = mesh(geometry, material, parent, Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-    copy.rotation.y = -angle + twist;
-    copies.push(copy);
+    placer.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+    placer.rotation.set(0, -angle + twist, 0);
+    placer.updateMatrix();
+    instances.setMatrixAt(i, placer.matrix);
   }
 
-  return copies;
+  instances.castShadow = true;
+  instances.receiveShadow = true;
+  parent.add(instances);
+  return instances;
 }
 
 /*
