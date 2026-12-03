@@ -2,7 +2,7 @@
     "name": "halde-k64",
     "private": true,
     "scripts": {
-        "build:css": "tailwindcss -i ./static/css/input.css -o .static/css/output.css --minify",
+        "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify",
         "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --watch"
     },
     "devDependencies": {
