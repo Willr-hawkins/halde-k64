@@ -4,39 +4,49 @@
 
 import * as THREE from "three";
 
+import { addControls } from "./controls.js";
 import { mesh, part, ring, roundedCyl } from "./geometry.js";
+import { addLighting } from "./lighting.js";
+import { createMaterials, setFinish } from "./materials.js";
 import { createStage } from "./stage.js";
+import { pauseWhenHidden } from "./support.js";
 
-const container = document.querySelector("[data-lab-stage]");
-const stage = createStage(container);
+export function startLab(container) {
+  const finishes = JSON.parse(document.getElementById("finish-data").textContent);
 
-// Still no lights, so MeshNormalMaterial for now
-const material = new THREE.MeshNormalMaterial();
+  const stage = createStage(container);
+  addLighting(stage);
+  addControls(stage);
+  const materials = createMaterials();
 
-// A part, like the K64's adjustment collar: resting 2 units up, exploding 1 unit higher
-const collar = part(stage.scene, "collar", [0, 2, 0], [0, 1, 0]);
+  // A simplified K64: body, adjustment collar and lid
+  const model = new THREE.Group();
+  stage.scene.add(model);
 
-// A bevelled disc, built by spinning an outline
-mesh(roundedCyl(0.86, 0.36, 0.05), material, collar.group);
+  const body = part(model, "body", [0, 0, 0], [0, 0, 0]);
+  mesh(roundedCyl(0.75, 2.56, 0.12), materials.body, body.group, 0, 1.28, 0);
 
-// Knurling: 150 thin ridges around the disc's edge
-const ridges = ring(collar.group, 150, 0.862, 0, new THREE.BoxGeometry(0.016, 0.2, 0.018), material);
+  const collar = part(model, "collar", [0, 2.74, 0], [0, 0.6, 0]);
+  mesh(roundedCyl(0.86, 0.36, 0.05), materials.brushed, collar.group);
+  ring(collar.group, 150, 0.862, -0.02, new THREE.BoxGeometry(0.016, 0.2, 0.018), materials.brushed);
+  mesh(new THREE.BoxGeometry(0.03, 0.006, 0.16), materials.amber, collar.group, 0, 0.182, 0.74);
 
-// A ring of 8 chunkier boxes underneath, twisted, like burr teeth
-ring(collar.group, 8, 0.45, -0.3, new THREE.BoxGeometry(0.2, 0.06, 0.06), material, 1.0);
+  const lid = part(model, "lid", [0, 3.04, 0], [0, 1.2, 0]);
+  mesh(roundedCyl(0.72, 0.16, 0.05), materials.black, lid.group);
+  mesh(roundedCyl(0.32, 0.04, 0.012), materials.body, lid.group, 0, 0.085, 0);
 
-// Local vs world position: the ridge's position is relative to the collar group
-const worldPosition = new THREE.Vector3();
-console.log("Ridge local position:", ridges[0].position.toArray());
-console.log("Ridge world position:", ridges[0].getWorldPosition(worldPosition).toArray());
+  // Finish buttons: apply a finish from the database and mark it pressed
+  const buttons = document.querySelectorAll("[data-finish]");
 
-stage.onFrame((delta, elapsed) => {
-  // Spin the whole group: every child turns with it
-  collar.group.rotation.y += delta * 0.4;
+  function applyFinish(slug) {
+    const finish = finishes.find((f) => f.slug === slug);
+    if (!finish) return;
+    setFinish(materials, finish);
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.finish === slug)));
+  }
 
-  // Move between home and home + offset, like a slow explode and reassemble
-  const amount = (Math.sin(elapsed) + 1) / 2; // 0 → 1 → 0
-  collar.group.position.copy(collar.home).addScaledVector(collar.offset, amount);
-});
+  buttons.forEach((button) => button.addEventListener("click", () => applyFinish(button.dataset.finish)));
+  applyFinish((finishes.find((f) => f.is_default) ?? finishes[0])?.slug);
 
-stage.start();
+  pauseWhenHidden(stage, container);
+}

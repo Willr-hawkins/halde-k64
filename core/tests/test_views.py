@@ -1,3 +1,4 @@
+import pytest
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertTemplateUsed
 
@@ -34,15 +35,35 @@ class TestHomePage:
 
 
 class TestThreeCheckPage:
+    @pytest.mark.django_db
     def test_loads_with_import_map_in_debug(self, client, settings):
         settings.DEBUG = True
         response = client.get(reverse("core:three_check"))
         assertContains(response, '<script type="importmap">')
         assertContains(response, "vendor/three/build/three.module.js")
         assertContains(response, "data-lab-stage")
-        assertContains(response, "js/k64/lab.js")
+        assertContains(response, "js/k64/lab-boot.js")
 
     def test_hidden_when_debug_off(self, client, settings):
         settings.DEBUG = False
         response = client.get(reverse("core:three_check"))
         assert response.status_code == 404
+
+    @pytest.mark.django_db
+    def test_passes_finishes_as_json(self, client, settings, make_finish):
+        settings.DEBUG = True
+        make_finish(is_default=True)
+        response = client.get(reverse("core:three_check"))
+        assert response.context["finishes"] == [{
+            "name": "Graphite", "slug": "graphite", "body_colour": "#3A3B3E", "logo_colour": "#C9C6C0",
+            "metalness": 0.5, "roughness": 0.42, "clearcoat": 0.35, "is_default": True,
+        }]
+        assertContains(response, '<script id="finish-data" type="application/json">')
+        assertContains(response, 'data-finish="graphite"')
+
+    @pytest.mark.django_db
+    def test_works_with_no_product(self, client, settings):
+        settings.DEBUG = True
+        response = client.get(reverse("core:three_check"))
+        assert response.context["finishes"] == []
+        assertContains(response, "seed_data")

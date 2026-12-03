@@ -11,10 +11,26 @@
 <section class="mx-auto max-w-page px-section-x py-section-y">
   <p class="font-mono text-label tracking-label text-brass">DEV LAB</p>
   <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Three.js lab</h1>
-  <div data-lab-stage class="mt-10 h-[70vh] min-h-96 overflow-hidden rounded-card border border-line bg-panel [&>canvas]:block [&>canvas]:size-full"></div>
+
+  <div data-lab-stage class="mt-10 h-[70vh] min-h-96 cursor-grab overflow-hidden rounded-card border border-line bg-panel active:cursor-grabbing [&>canvas]:block [&>canvas]:size-full"></div>
+
+  <p data-lab-fallback hidden class="mt-10 rounded-card border border-line bg-panel p-8 text-muted">
+    The 3D model needs WebGL, which isn't available in this browser.
+  </p>
+
+  {% if finishes %}
+  <div role="group" aria-label="Finish" class="mt-6 flex flex-wrap gap-3">
+    {% for finish in finishes %}
+    <button type="button" data-finish="{{ finish.slug }}" aria-pressed="false" class="min-h-11 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">{{ finish.name }}</button>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="mt-6 text-muted">No finishes yet. Run <code class="font-mono">python manage.py seed_data</code>.</p>
+  {% endif %}
 </section>
+{{ finishes|json_script:"finish-data" }}
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/k64/lab.js' %}"></script>
+<script type="module" src="{% static 'js/k64/lab-boot.js' %}"></script>
 {% endblock %}
