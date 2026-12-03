@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Don't scan third-party code for class names */
+@source not "../vendor";
+@source not "../js/vendor";
+
 /*
   Halde K64 design tokens.
   Every value comes from the approved launch page mockup.

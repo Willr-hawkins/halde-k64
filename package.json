@@ -2,14 +2,18 @@
     "name": "halde-k64",
     "private": true,
     "scripts": {
-        "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify",
-        "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --watch"
+      "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify",
+      "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --watch",
+      "vendor:three": "node scripts/vendor-three.mjs"
+    },
+    "dependencies": {
+      "three": "0.187.0"
     },
     "devDependencies": {
-        "@tailwindcss/cli": "4.3.5",
-        "tailwindcss": "4.3.5"
+      "@tailwindcss/cli": "4.3.5",
+      "tailwindcss": "4.3.5"
     },
     "engines": {
-        "node": ">=22"
+      "node": ">=22"
     }
-}
+  }

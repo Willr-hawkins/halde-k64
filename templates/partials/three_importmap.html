@@ -1,0 +1,11 @@
+{% load static %}
+<script type="importmap">
+  {
+    "imports": {
+      "three": "{% static 'vendor/three/build/three.module.js' %}",
+      "three/addons/controls/OrbitControls.js": "{% static 'vendor/three/addons/controls/OrbitControls.js' %}",
+      "three/addons/environments/RoomEnvironment.js": "{% static 'vendor/three/addons/environments/RoomEnvironment.js' %}",
+      "three/addons/geometries/RoundedBoxGeometry.js": "{% static 'vendor/three/addons/geometries/RoundedBoxGeometry.js' %}"
+    }
+  }
+</script>

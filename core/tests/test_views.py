@@ -1,5 +1,5 @@
 from django.urls import reverse
-from pytest_django.asserts import assertContains, assertTemplateUsed
+from pytest_django.asserts import assertContains, assertNotContains, assertTemplateUsed
 
 
 class TestHomePage:
@@ -27,3 +27,20 @@ class TestHomePage:
     def test_footer_states_brand_is_fictional(self, client):
         response = client.get(reverse("core:home"))
         assertContains(response, "A fictional brand")
+
+    def test_home_page_does_not_load_three(self, client):
+        response = client.get(reverse("core:home"))
+        assertNotContains(response, "importmap")
+
+
+class TestThreeCheckPage:
+    def test_loads_with_import_map_in_debug(self, client, settings):
+        settings.DEBUG = True
+        response = client.get(reverse("core:three_check"))
+        assertContains(response, '<script type="importmap">')
+        assertContains(response, "vendor/three/build/three.module.js")
+
+    def test_hidden_when_debug_off(self, client, settings):
+        settings.DEBUG = False
+        response = client.get(reverse("core:three_check"))
+        assert response.status_code == 404
