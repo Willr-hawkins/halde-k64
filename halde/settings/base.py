@@ -1,5 +1,5 @@
 """
-Shared settings for every enviroment.
+Shared settings for every environment.
 dev.py and prod.py import everything from here and override what differs.
 """
 
