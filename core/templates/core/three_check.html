@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Three.js check · Halde K64{% endblock %}
+{% block title %}Three.js lab · Halde K64{% endblock %}
 
 {% block extra_head %}
   {% include "partials/three_importmap.html" %}
@@ -9,12 +9,12 @@
 
 {% block content %}
 <section class="mx-auto max-w-page px-section-x py-section-y">
-  <p class="font-mono text-label tracking-label text-brass">DEV CHECK</p>
-  <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Three.js</h1>
-  <p data-three-status class="mt-6 font-mono text-label text-muted">Loading Three.js…</p>
+  <p class="font-mono text-label tracking-label text-brass">DEV LAB</p>
+  <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Three.js lab</h1>
+  <div data-lab-stage class="mt-10 h-[70vh] min-h-96 overflow-hidden rounded-card border border-line bg-panel [&>canvas]:block [&>canvas]:size-full"></div>
 </section>
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/k64/three-check.js' %}"></script>
+<script type="module" src="{% static 'js/k64/lab.js' %}"></script>
 {% endblock %}

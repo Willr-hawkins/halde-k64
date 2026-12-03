@@ -39,6 +39,8 @@ class TestThreeCheckPage:
         response = client.get(reverse("core:three_check"))
         assertContains(response, '<script type="importmap">')
         assertContains(response, "vendor/three/build/three.module.js")
+        assertContains(response, "data-lab-stage")
+        assertContains(response, "js/k64/lab.js")
 
     def test_hidden_when_debug_off(self, client, settings):
         settings.DEBUG = False
