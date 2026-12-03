@@ -43,3 +43,22 @@ def make_finish(product):
         return Finish.objects.create(**values)
 
     return _make_finish
+
+
+@pytest.fixture
+def make_part(product):
+    """Factory: make_part(key="cup", number=5) creates a valid part."""
+    from product.models import Part, PartKey
+
+    def _make_part(**overrides):
+        values = {
+            "product": product,
+            "key": PartKey.LID,
+            "number": 1,
+            "title": "One press clears the chamber.",
+            "blurb": "Push the bellows after each dose.",
+        }
+        values.update(overrides)
+        return Part.objects.create(**values)
+
+    return _make_part

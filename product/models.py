@@ -80,3 +80,63 @@ class Finish(models.Model):
         self.body_colour = self.body_colour.upper()
         self.logo_colour = self.logo_colour.upper()
         super().save(*args, **kwargs)
+
+
+class PartKey(models.TextChoices):
+    """ The ids of the parts in the Three.js model. Change only alongside JS. """
+
+    LID = "lid", "Bellows lid"
+    BELLOWS = "bellows", "Bellows"
+    COLLAR = "collar", "Adjustment collar"
+    UPPER_BURR = "upper_burr", "Upper burr"
+    LOWER_BURR = "lower_burr", "Lower burr"
+    BODY = "body", "Motor & body"
+    CUP = "cup", "Dosing cup"
+
+
+class Part(models.Model):
+    """
+    A physical part of the grinder. The key matches the part's id in the Three.js
+    model, and the explode offset is how far it moves when the grinder comes apart.
+    """
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="parts")
+    key = models.CharField(max_length=20, choices=PartKey)
+    number = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    title = models.CharField(max_length=80)
+    blurb = models.TextField()
+    explode_offset_x = models.FloatField(default=0)
+    explode_offset_y = models.FloatField(default=0)
+    explode_offset_z = models.FloatField(default=0)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["product", "order", "number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "key"],
+                name="part_unique_key_per_product",
+                violation_error_message="This product already has this part.",
+            ),
+            models.UniqueConstraint(
+                fields=["product", "number"],
+                name="part_unique_number_per_product",
+                violation_error_message="Another part of this product already uses this number.",
+            ),
+            models.CheckConstraint(
+                condition=Q(key__in=PartKey.values),
+                name="part_key_is_known",
+            ),
+            models.CheckConstraint(
+                condition=Q(number__gte=1),
+                name="part_number_at_least_1",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.number:02d} {self.title}"
+
+    @property
+    def explode_offset(self):
+        """The offset as [x, y, z], ready to hand to a Three.js Vector3."""
+        return [self.explode_offset_x, self.explode_offset_y, self.explode_offset_z]
