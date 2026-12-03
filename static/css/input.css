@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+  Halde K64 design tokens.
+  Every value comes from the approved launch page mockup.
+  Each token becomes Tailwind utilities, e.g. --color-brass → bg-brass, text-brass, border-brass.
+*/
+
+@theme {
+  /* ---------- Colour ---------- */
+  /* Remove Tailwind's default palette so only brand colours exist */
+  --color-*: initial;
+
+  --color-bg: #0F0F0E;          /* page background */
+  --color-panel: #171715;       /* raised panels, cards, inputs */
+  --color-line: #2A2A27;        /* faint dividers and card borders */
+  --color-line-strong: #3A3936; /* pills, spec table top rule */
+  --color-field: #6A6862;       /* form field borders (3:1 on panel) */
+  --color-ghost: #1D1D1B;       /* decorative background type only */
+  --color-ink: #EDEAE3;         /* main text */
+  --color-muted: #9C988F;       /* secondary text */
+  --color-brass: #D9A55B;       /* accent, buttons, labels */
+
+  /* ---------- Fonts ---------- */
+  --font-*: initial;
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---------- Type scale ---------- */
+  /* Fixed sizes */
+  --text-caption: 0.75rem;            /* 12px: spec labels, dial ends */
+  --text-caption--line-height: 1.4;
+
+  --text-label: 0.8125rem;            /* 13px: mono eyebrows, pills */
+  --text-label--line-height: 1.4;
+
+  --text-small: 0.875rem;             /* 14px: footer */
+  --text-small--line-height: 1.5;
+
+  --text-nav: 0.9375rem;              /* 15px: nav links, buttons */
+  --text-nav--line-height: 1.4;
+
+  --text-body: 1rem;                  /* 16px */
+  --text-body--line-height: 1.55;
+
+  --text-lead: 1.125rem;              /* 18px: intro paragraphs */
+  --text-lead--line-height: 1.55;
+
+  --text-spec: 1.25rem;               /* 20px: spec values */
+  --text-spec--line-height: 1.35;
+
+  --text-wordmark: 1.375rem;          /* 22px: HALDE */
+  --text-wordmark--line-height: 1;
+
+  --text-title: 1.5rem;               /* 24px: part titles */
+  --text-title--line-height: 1.25;
+
+  --text-dial: 2.5rem;                /* 40px: grind setting name */
+  --text-dial--line-height: 1;
+
+  /* Fluid sizes: mobile size first, growing with the screen to a cap */
+  --text-heading: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);      /* 36 → 60px */
+  --text-heading--line-height: 1;
+  --text-heading--letter-spacing: -0.02em;
+
+  --text-display: clamp(2.75rem, 1.75rem + 4.5vw, 5.25rem);   /* 44 → 84px: hero h1 */
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-mega: clamp(3rem, 1.5rem + 7vw, 7.5rem);             /* 48 → 120px: pre-order */
+  --text-mega--line-height: 0.9;
+  --text-mega--letter-spacing: -0.03em;
+
+  --text-ghost: clamp(10rem, 30vw, 27.5rem);                  /* 160 → 440px: background K64 */
+  --text-ghost--line-height: 0.85;
+  --text-ghost--letter-spacing: -0.02em;
+
+  /* ---------- Letter spacing ---------- */
+  --tracking-label: 0.14em;
+  --tracking-wordmark: 0.08em;
+
+  /* ---------- Spacing ---------- */
+  /* Prefixed section-* so they can't collide with Tailwind's own utilities */
+  --spacing-section-x: 1.5rem;                                /* 24px side gutter */
+  --spacing-section-y: clamp(4.5rem, 3rem + 6vw, 7rem);       /* 72 → 112px above and below a section */
+  --spacing-section-head: clamp(3rem, 2rem + 4vw, 4.5rem);    /* 48 → 72px from section heading to content */
+  --spacing-section-gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);   /* 40 → 56px between columns */
+
+  /* ---------- Layout ---------- */
+  --container-page: 77.5rem;          /* 1240px max content width */
+
+  /* ---------- Radius ---------- */
+  --radius-card: 1.25rem;             /* 20px */
+}
