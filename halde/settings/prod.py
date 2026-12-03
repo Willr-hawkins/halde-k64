@@ -44,12 +44,18 @@ STORAGES = {
 
 # Email via SendGrid SMTP
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.sendgrid.net"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "apikey"
-EMAIL_HOST_PASSWORD = config("SENDGRID_API_KEY")
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": "smtp.sendgrid.net",
+            "port": 587,
+            "username": "apikey",
+            "password": config("SENDGRID_API_KEY"),
+            "use_tls": True,
+        },
+    },
+}
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL")
 
 
