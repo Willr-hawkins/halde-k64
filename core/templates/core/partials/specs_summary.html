@@ -1,0 +1,20 @@
+{# Launch page specs: only the rows marked for the launch page, with a link to the full sheet #}
+<section id="specs" aria-labelledby="specs-heading" class="border-t border-line">
+    <div class="mx-auto max-w-page px-section-x py-section-y">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="specs-heading" data-vt class="text-heading font-extrabold font-stretch-112% [view-transition-name:specs-title]">Specs</h2>
+            <a href="{% url 'core:specs' %}" class="inline-flex min-h-11 items-center gap-2 font-mono text-label tracking-label text-brass transition-colors hover:text-ink">FULL SPEC SHEET <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if launch_specs %}
+            <dl class="mt-section-head grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] border-t border-line-strong">
+                {% for spec in launch_specs %}
+                    <div class="border-b border-line py-6 pr-6">
+                        <dt class="mb-2 font-mono text-caption text-muted">{{ spec.label|upper }}</dt>
+                        <dd class="text-spec{% if spec.has_placeholder %} text-muted{% endif %}">{{ spec.value }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,69 @@
+{# "One dial. Every brew.": pick or drag to a brew method; the marker moves and the grounds resize #}
+<section id="grind" data-grind aria-labelledby="grind-heading" class="border-t border-line bg-panel">
+  <div class="mx-auto flex max-w-page flex-col gap-section-gap px-section-x py-section-y lg:flex-row">
+
+    <div class="flex flex-col gap-6 lg:flex-[1_1_22rem]">
+      <p class="font-mono text-label tracking-label text-brass">THE DIAL</p>
+      <h2 id="grind-heading" class="text-heading font-extrabold font-stretch-112%">One dial. Every brew.</h2>
+      <p class="max-w-md text-lead text-muted">Pick how you brew and see where the collar sits. The collar is stepless, so you can stop anywhere in between.</p>
+
+      {% if brew_methods %}
+      <div role="group" aria-label="Brew method" class="flex flex-wrap gap-2.5">
+        {% for method in brew_methods %}
+        <button type="button"
+                data-method="{{ forloop.counter0 }}"
+                data-position="{{ method.dial_position|stringformat:'.3f' }}"
+                data-size="{{ method.particle_size }}"
+                data-name="{{ method.name }}"
+                data-description="{{ method.grind_description }}"
+                aria-pressed="{% if method == default_method %}true{% else %}false{% endif %}"
+                class="min-h-11 rounded-full border border-line-strong px-4.5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">
+          {{ method.name }}
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if default_method %}
+    <div class="flex flex-col gap-7 lg:flex-[1_1_28rem]">
+      {# Read out when the method changes #}
+      <div aria-live="polite" class="flex items-baseline justify-between gap-4">
+        <span data-grind-name class="text-dial font-extrabold font-stretch-125%">{{ default_method.name }}</span>
+        <span data-grind-description class="font-mono text-small text-muted">{{ default_method.grind_description }}</span>
+      </div>
+
+      {# The dial: drag the marker, tap the track, or use the arrow keys #}
+      <div>
+        <p id="grind-dial-label" class="sr-only">Grind setting</p>
+        <div data-grind-track class="group relative h-11 cursor-pointer touch-none select-none">
+          <div class="absolute inset-x-0 top-5.25 h-0.5 bg-line-strong"></div>
+          {% for method in brew_methods %}
+          <span data-grind-tick="{{ method.dial_position|stringformat:'.3f' }}" aria-hidden="true" class="absolute top-4.25 h-2.5 w-px -translate-x-1/2 bg-field"></span>
+          {% endfor %}
+          <div data-grind-marker role="slider" tabindex="0"
+               aria-labelledby="grind-dial-label"
+               aria-valuemin="0" aria-valuemax="100"
+               aria-valuenow="{% widthratio default_method.dial_position 1 100 %}"
+               aria-valuetext="{{ default_method.name }}, {{ default_method.grind_description|lower }}"
+               class="invisible absolute top-0 grid h-11 w-11 -translate-x-1/2 cursor-grab place-items-center rounded-full transition-[left] duration-500 ease-out group-data-ready:visible data-dragging:cursor-grabbing data-dragging:transition-none">
+            <span class="h-8 w-1 rounded-full bg-brass"></span>
+          </div>
+        </div>
+        <div aria-hidden="true" class="mt-1 flex justify-between font-mono text-caption text-muted">
+          <span>FINE</span>
+          <span>COARSE</span>
+        </div>
+      </div>
+
+      {# Coffee grounds at this setting, drawn on a canvas (decorative) #}
+      <div class="flex flex-col gap-3">
+        <div aria-hidden="true" class="relative h-56 overflow-hidden rounded-card border border-line bg-bg">
+          <canvas data-grind-canvas class="absolute inset-0 block size-full"></canvas>
+        </div>
+        <p class="font-mono text-caption text-muted">Typical particle size: <span data-grind-size>{{ default_method.particle_size }}</span> µm</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>

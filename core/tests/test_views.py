@@ -144,3 +144,102 @@ class TestInsideSection:
     def test_no_cards_without_a_product(self, client):
         response = client.get(reverse("core:home"))
         assertNotContains(response, "data-part-card")
+
+
+
+
+@pytest.mark.django_db
+class TestGrindSection:
+    @pytest.fixture
+    def methods(self, make_brew_method):
+        make_brew_method(name="Turkish", grind_description="Powder-fine", dial_position=0.0, particle_size=100, order=0)
+        make_brew_method(name="Espresso", grind_description="Fine", dial_position=0.2, particle_size=250, order=1)
+        make_brew_method(name="French press", grind_description="Coarse", dial_position=1.0, particle_size=1000, order=2)
+
+    def test_a_button_per_method_with_its_data(self, client, methods):
+        response = client.get(reverse("core:home"))
+        assertContains(response, 'data-method="', count=3)
+        assertContains(response, 'data-position="1.000"')
+        assertContains(response, 'data-size="1000"')
+
+    def test_starts_on_espresso(self, client, methods):
+        response = client.get(reverse("core:home"))
+        assert response.context["default_method"].name == "Espresso"
+        content = response.content.decode()
+        espresso = content[content.index('data-name="Espresso"'):]
+        assert espresso.index('aria-pressed="true"') < espresso.index("</button>")
+
+    def test_dial_is_an_accessible_slider(self, client, methods):
+        response = client.get(reverse("core:home"))
+        assertContains(response, 'role="slider"')
+        assertContains(response, 'aria-valuenow="20"')
+        assertContains(response, 'aria-valuetext="Espresso, fine"')
+        assertContains(response, "js/k64/grind.js")
+
+    def test_no_dial_without_methods(self, client):
+        response = client.get(reverse("core:home"))
+        assertNotContains(response, 'role="slider"')
+
+
+@pytest.mark.django_db
+class TestSpecs:
+    @pytest.fixture
+    def specs(self, make_spec):
+        from product.models import SpecGroup
+
+        make_spec(label="Weight", value="[KG]", group=SpecGroup.BUILD, show_on_launch_page=True, order=2)
+        make_spec(label="Burrs", value="64 mm flat", group=SpecGroup.GRINDING, show_on_launch_page=True, order=0)
+        make_spec(label="Power supply", value="[VOLTAGE]", group=SpecGroup.POWER, show_on_launch_page=False, order=1)
+
+    def test_launch_page_shows_only_marked_specs(self, client, specs):
+        response = client.get(reverse("core:home"))
+        assertContains(response, "BURRS")
+        assertContains(response, "WEIGHT")
+        assertNotContains(response, "POWER SUPPLY")
+        assertContains(response, reverse("core:specs"))
+
+    def test_specs_page_shows_every_spec_grouped_in_heading_order(self, client, specs):
+        response = client.get(reverse("core:specs"))
+        assert response.status_code == 200
+        assertTemplateUsed(response, "core/specs.html")
+        groups = [group["name"] for group in response.context["spec_groups"]]
+        assert groups == ["Grinding", "Power", "Build"]
+        assertContains(response, "POWER SUPPLY")
+
+    def test_placeholders_are_muted(self, client, specs):
+        response = client.get(reverse("core:specs"))
+        assertContains(response, '<dd class="text-spec text-muted">[KG]</dd>', html=False)
+        assertContains(response, '<dd class="text-spec">64 mm flat</dd>', html=False)
+
+    def test_specs_page_404s_without_a_product(self, client):
+        response = client.get(reverse("core:specs"))
+        assert response.status_code == 404
+
+
+@pytest.mark.django_db
+class TestViewTransitions:
+    def test_grinder_is_named_on_both_pages(self, client, make_finish):
+        make_finish(is_default=True)
+        home = client.get(reverse("core:home"))
+        specs = client.get(reverse("core:specs"))
+        assertContains(home, "[view-transition-name:k64]")
+        assertContains(specs, "[view-transition-name:k64]")
+        assertTemplateUsed(specs, "partials/grinder_poster.html")
+
+    def test_specs_page_loads_the_3d_grinder(self, client, make_finish):
+        make_finish(is_default=True)
+        response = client.get(reverse("core:specs"))
+        assertTemplateUsed(response, "partials/three_importmap.html")
+        assertContains(response, 'id="grinder-data"')
+        assertContains(response, "js/k64/hero-boot.js")
+        assertContains(response, "data-no-rise")
+
+    def test_back_link_returns_to_the_specs_section(self, client, make_finish):
+        make_finish(is_default=True)
+        response = client.get(reverse("core:specs"))
+        assertContains(response, f'href="{reverse("core:home")}#specs"')
+
+    def test_transitions_script_loads_in_the_head(self, client):
+        response = client.get(reverse("core:home"))
+        content = response.content.decode()
+        assert content.index("js/transitions.js") < content.index("</head>")

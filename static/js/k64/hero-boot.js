@@ -1,10 +1,31 @@
 /*
-  Home page hero. Wires up the finish swatches (which work on the SVG poster
-  even without 3D), then loads Three.js only once the hero is on screen and
-  the browser can run it. Imports nothing from Three.js itself.
+  The 3D grinder: the home page hero, and beside the spec sheet. Wires up the
+  finish swatches (which work on the SVG poster even without 3D), remembers the
+  chosen finish for this visit so it carries between pages, then loads
+  Three.js only once the grinder is on screen and the browser can run it.
+  Imports nothing from Three.js itself.
 */
 
 import { hasWebGL } from "./support.js";
+
+const STORAGE_KEY = "k64-finish";
+
+// The finish picked earlier in this visit, if the browser allows storage
+function rememberedFinish() {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberFinish(slug) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, slug);
+  } catch {
+    // Storage blocked: the finish just won't carry to the next page
+  }
+}
 
 const hero = document.querySelector("[data-hero]");
 
@@ -28,7 +49,20 @@ if (hero) {
     hero.dispatchEvent(new CustomEvent("k64:finish", { detail: finish, bubbles: true }));
   }
 
-  swatches.forEach((swatch) => swatch.addEventListener("click", () => selectFinish(swatch.dataset.finishSwatch)));
+  swatches.forEach((swatch) =>
+    swatch.addEventListener("click", () => {
+      selectFinish(swatch.dataset.finishSwatch);
+      rememberFinish(swatch.dataset.finishSwatch);
+    }),
+  );
+
+  // Start on the finish picked earlier in this visit
+  let currentFinish = data.finishes.find((f) => f.is_default)?.slug;
+  const remembered = rememberedFinish();
+  if (remembered && data.finishes.some((f) => f.slug === remembered)) {
+    currentFinish = remembered;
+    selectFinish(remembered);
+  }
 
   // 3D: load only when the hero is (nearly) on screen and WebGL is available
   if (data.finishes.length > 0 && hasWebGL()) {
@@ -39,12 +73,14 @@ if (hero) {
 
         import("./hero.js")
           .then(({ startHero }) => {
-            const current = hero.querySelector('[data-finish-swatch][aria-pressed="true"]')?.dataset.finishSwatch;
+            const current =
+              hero.querySelector('[data-finish-swatch][aria-pressed="true"]')?.dataset.finishSwatch ?? currentFinish;
             startHero({
               container: stageElement,
               events: hero,
               data,
               initialFinish: current,
+              rise: !hero.hasAttribute("data-no-rise"),
               onReady: () => stageElement.setAttribute("data-ready", ""),
             });
           })

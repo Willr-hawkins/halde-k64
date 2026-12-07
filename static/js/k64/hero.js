@@ -20,7 +20,7 @@ const PIVOT_HEIGHT = 2.2; // tilt around the middle of the grinder, not its feet
 const TILT = { turn: 0.22, lean: 0.07 }; // maximum tilt in radians
 const RISE = { distance: 0.5, seconds: 0.8 };
 
-export function startHero({ container, events, data, initialFinish, onReady }) {
+export function startHero({ container, events, data, initialFinish, rise = true, onReady }) {
   const stage = createStage(container);
   const lighting = addLighting(stage);
   const grinder = createGrinder(data);
@@ -55,7 +55,7 @@ export function startHero({ container, events, data, initialFinish, onReady }) {
   }
 
   // Rise in once, the first time it's drawn
-  let riseTime = reducedMotion ? RISE.seconds : 0;
+  let riseTime = reducedMotion || !rise ? RISE.seconds : 0;
 
   stage.onFrame((delta) => {
     finishes.update(delta);

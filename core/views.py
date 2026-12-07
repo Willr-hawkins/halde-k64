@@ -2,26 +2,68 @@ from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
 
-from product.models import Product
+from product.models import Product, SpecGroup
 
 EMPTY_GRINDER_DATA = {"finishes": [], "parts": []}
+
+
+def get_active_product():
+    return Product.objects.filter(is_active=True).first()
 
 
 def get_grinder_data(product):
     return product.grinder_data() if product else EMPTY_GRINDER_DATA
 
 
+def get_default_finish(grinder_data):
+    return next((f for f in grinder_data["finishes"] if f["is_default"]), None)
+
+
+def get_default_method(methods):
+    """Start the dial on espresso if there is one (it's an espresso grinder), otherwise the first method."""
+    return next((m for m in methods if m.name.lower() == "espresso"), methods[0] if methods else None)
+
+
+def group_specs(specs):
+    """Specs grouped under their headings, in the order the headings are defined. Empty groups are left out."""
+    groups = []
+    for value, label in SpecGroup.choices:
+        rows = [spec for spec in specs if spec.group == value]
+        if rows:
+            groups.append({"name": label, "specs": rows})
+    return groups
+
+
 def home(request):
     """The launch page."""
-    product = Product.objects.filter(is_active=True).first()
+    product = get_active_product()
     grinder_data = get_grinder_data(product)
-    default_finish = next((f for f in grinder_data["finishes"] if f["is_default"]), None)
+    brew_methods = list(product.brew_methods.all()) if product else []
 
     return render(request, "core/home.html", {
         "product": product,
         "grinder_data": grinder_data,
-        "default_finish": default_finish,
+        "default_finish": get_default_finish(grinder_data),
         "parts": product.parts.all() if product else [],
+        "brew_methods": brew_methods,
+        "default_method": get_default_method(brew_methods),
+        "launch_specs": product.specs.filter(show_on_launch_page=True) if product else [],
+    })
+
+
+def specs(request):
+    """The full spec sheet, grouped by heading."""
+    product = get_active_product()
+    if product is None:
+        raise Http404
+    
+    grinder_data = get_grinder_data(product)
+
+    return render(request, "core/specs.html", {
+        "product": product,
+        "grinder_data": grinder_data,
+        "default_finish": get_default_finish(get_grinder_data(product)),
+        "spec_groups": group_specs(list(product.specs.all())),
     })
 
 
@@ -30,5 +72,4 @@ def three_check(request):
     if not settings.DEBUG:
         raise Http404
 
-    product = Product.objects.filter(is_active=True).first()
-    return render(request, "core/three_check.html", {"grinder_data": get_grinder_data(product)})
+    return render(request, "core/three_check.html", {"grinder_data": get_grinder_data(get_active_product())})

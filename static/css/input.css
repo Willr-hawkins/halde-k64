@@ -112,9 +112,13 @@
 
 /* ---------- Base ---------- */
 @layer base {
-  /* Smooth scrolling for the nav anchors, only if the visitor hasn't asked for reduced motion */
+  /*
+    Smooth scrolling for the nav anchors, only if the visitor hasn't asked for reduced motion.
+    transitions.js switches it on once the page has landed, so arriving at /#specs from
+    another page jumps straight there instead of scrolling past the whole page.
+  */
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html[data-smooth-scroll] {
       scroll-behavior: smooth;
     }
   }
@@ -161,4 +165,22 @@
   to {
     font-stretch: 125%;
   }
+}
+
+
+/*
+  Cross-page view transitions between the launch page and the specs page.
+  Elements with the same view-transition-name (the grinder, the "Specs"
+  heading) morph from one page to the other. Browsers without support just
+  navigate normally, and reduced motion turns it off.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

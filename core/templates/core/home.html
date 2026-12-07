@@ -18,8 +18,8 @@
       <p class="font-mono text-label tracking-label text-brass motion-safe:animate-rise">NEW · HALDE K64</p>
 
       {# The stage keeps a fixed size, so swapping the poster for the 3D canvas never moves the page #}
-      <div data-hero-stage role="img" aria-label="The Halde K64 espresso grinder{% if default_finish %} in {{ default_finish.name }}{% endif %}"
-           class="group relative h-[min(64vh,620px)] min-h-96 w-full [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
+      <div data-hero-stage data-vt role="img" aria-label="The Halde K64 espresso grinder{% if default_finish %} in {{ default_finish.name }}{% endif %}"
+           class="group relative h-[min(64vh,620px)] min-h-96 w-full [view-transition-name:k64] [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
         {% include "partials/grinder_poster.html" with finish=default_finish %}
       </div>
 
@@ -56,18 +56,9 @@
 
 {% include "core/partials/inside.html" %}
 
-<section id="grind" aria-labelledby="grind-heading" class="border-t border-line bg-panel">
-  <div class="mx-auto max-w-page px-section-x py-section-y">
-    <p class="font-mono text-label tracking-label text-brass">THE DIAL</p>
-    <h2 id="grind-heading" class="mt-4 text-heading font-extrabold font-stretch-112%">One dial. Every brew.</h2>
-  </div>
-</section>
+{% include "core/partials/grind.html" %}
 
-<section id="specs" aria-labelledby="specs-heading" class="border-t border-line">
-  <div class="mx-auto max-w-page px-section-x py-section-y">
-    <h2 id="specs-heading" class="text-heading font-extrabold font-stretch-112%">Specs</h2>
-  </div>
-</section>
+{% include "core/partials/specs_summary.html" %}
 
 <section id="order" aria-labelledby="order-heading" class="border-t border-line">
   <div class="mx-auto max-w-page px-section-x py-section-y">
@@ -81,4 +72,5 @@
 {% block scripts %}
 <script type="module" src="{% static 'js/k64/hero-boot.js' %}"></script>
 <script type="module" src="{% static 'js/k64/inside-boot.js' %}"></script>
+<script type="module" src="{% static 'js/k64/grind.js' %}"></script>
 {% endblock %}
