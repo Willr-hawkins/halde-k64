@@ -1,0 +1,33 @@
+{# Static exploded illustration: shown before the 3D loads, and kept if WebGL isn't available #}
+<svg data-inside-illustration aria-hidden="true" viewBox="0 0 320 760" class="absolute inset-0 m-auto h-[88%] w-auto transition-opacity duration-700 group-data-ready:opacity-0">
+  {# Lid #}
+  <rect x="102" y="20" width="116" height="26" rx="12" fill="#2B2B30"></rect>
+  <rect x="134" y="26" width="52" height="8" rx="4" fill="{{ finish.body_colour|default:'#3A3B3E' }}" data-poster-body></rect>
+  {# Bellows #}
+  <g fill="#26262B">
+    <rect x="108" y="92" width="104" height="18" rx="9"></rect>
+    <rect x="104" y="114" width="112" height="18" rx="9"></rect>
+    <rect x="108" y="136" width="104" height="18" rx="9"></rect>
+    <rect x="104" y="158" width="112" height="18" rx="9"></rect>
+  </g>
+  {# Collar #}
+  <rect x="78" y="226" width="164" height="36" rx="9" fill="#8E8B85"></rect>
+  <rect x="78" y="226" width="164" height="8" rx="4" fill="#B5B1A9"></rect>
+  <rect x="159" y="234" width="3" height="18" fill="#D9A55B"></rect>
+  {# Upper and lower burrs #}
+  <ellipse cx="160" cy="312" rx="72" ry="14" fill="#C9C5BD"></ellipse>
+  <ellipse cx="160" cy="312" rx="18" ry="4" fill="#171715"></ellipse>
+  <ellipse cx="160" cy="372" rx="72" ry="14" fill="#C9C5BD"></ellipse>
+  <ellipse cx="160" cy="372" rx="18" ry="4" fill="#171715"></ellipse>
+  {# Body #}
+  <rect x="90" y="420" width="140" height="250" rx="16" fill="{{ finish.body_colour|default:'#3A3B3E' }}" data-poster-body></rect>
+  <rect x="106" y="432" width="12" height="226" rx="6" fill="#FFFFFF" fill-opacity="0.14"></rect>
+  <rect x="208" y="432" width="8" height="226" rx="4" fill="#000000" fill-opacity="0.22"></rect>
+  <circle cx="160" cy="462" r="4" fill="#D9A55B"></circle>
+  <rect x="148" y="540" width="24" height="46" rx="5" fill="#1C1C1E"></rect>
+  <rect x="40" y="668" width="240" height="30" rx="8" fill="{{ finish.body_colour|default:'#3A3B3E' }}" data-poster-body></rect>
+  <rect x="40" y="668" width="240" height="30" rx="8" fill="#000000" fill-opacity="0.25"></rect>
+  {# Dosing cup, pulled forward #}
+  <rect x="226" y="610" width="70" height="60" rx="9" fill="#9A968F"></rect>
+  <rect x="221" y="604" width="80" height="11" rx="5" fill="#B5B1A9"></rect>
+</svg>

@@ -21,6 +21,7 @@ def home(request):
         "product": product,
         "grinder_data": grinder_data,
         "default_finish": default_finish,
+        "parts": product.parts.all() if product else [],
     })
 
 

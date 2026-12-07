@@ -25,7 +25,7 @@ if (hero) {
     stageElement.setAttribute("aria-label", `The Halde K64 espresso grinder in ${finish.name}`);
     poster?.querySelectorAll("[data-poster-body]").forEach((shape) => shape.setAttribute("fill", finish.body_colour));
 
-    hero.dispatchEvent(new CustomEvent("k64:finish", { detail: finish }));
+    hero.dispatchEvent(new CustomEvent("k64:finish", { detail: finish, bubbles: true }));
   }
 
   swatches.forEach((swatch) => swatch.addEventListener("click", () => selectFinish(swatch.dataset.finishSwatch)));

@@ -24,6 +24,19 @@ const HOME = {
   lid: [0, 3.91, -0.25],
 };
 
+
+// Where each part's callout pin points; [distance to the side, height], relative to the part
+export const ANCHORS = {
+  lid: [0.75, 0],
+  bellows: [0.68, 0.3],
+  collar: [0.9, 0],
+  upper_burr: [0.65, 0],
+  lower_burr: [0.65, 0],
+  body: [0.78, 1.2],
+  cup: [0.42, 0.3],
+};
+
+
 export function createGrinder(data) {
   const materials = createMaterials();
   const group = new THREE.Group();

@@ -112,3 +112,35 @@ class TestThreeCheckPage:
         response = client.get(reverse("core:three_check"))
         assert response.context["grinder_data"] == {"finishes": [], "parts": []}
         assertContains(response, "seed_data")
+
+
+@pytest.mark.django_db
+class TestInsideSection:
+    @pytest.fixture
+    def parts(self, make_part, make_finish):
+        from product.models import PartKey
+
+        make_finish(is_default=True)
+        make_part(key=PartKey.LID, number=1, title="One press clears the chamber.", order=0)
+        make_part(key=PartKey.CUP, number=7, title="Straight into the basket.", order=6)
+
+    def test_a_card_per_part_in_order(self, client, parts):
+        response = client.get(reverse("core:home"))
+        content = response.content.decode()
+        assert content.index('data-part-card="lid"') < content.index('data-part-card="cup"')
+        assertContains(response, "01 · BELLOWS LID")
+        assertContains(response, "Straight into the basket.")
+
+    def test_pins_are_hidden_from_screen_readers(self, client, parts):
+        response = client.get(reverse("core:home"))
+        assertContains(response, '<div data-pin="lid" aria-hidden="true"')
+
+    def test_static_illustration_and_lazy_3d(self, client, parts):
+        response = client.get(reverse("core:home"))
+        assertTemplateUsed(response, "partials/grinder_exploded.html")
+        assertContains(response, "js/k64/inside-boot.js")
+        assertNotContains(response, "js/k64/inside.js")
+
+    def test_no_cards_without_a_product(self, client):
+        response = client.get(reverse("core:home"))
+        assertNotContains(response, "data-part-card")

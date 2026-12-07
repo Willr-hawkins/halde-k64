@@ -1,0 +1,40 @@
+{# "Inside the K64": the grinder comes apart as you scroll through the part cards #}
+<section id="inside" data-inside aria-labelledby="inside-heading" class="border-t border-line">
+  <div class="mx-auto max-w-page px-section-x pt-section-y">
+    <p class="font-mono text-label tracking-label text-brass">INSIDE THE K64</p>
+    <h2 id="inside-heading" class="mt-4 max-w-3xl text-heading font-extrabold font-stretch-112%">Taken apart, so you can see why it works.</h2>
+  </div>
+
+  {% if parts %}
+  <div class="mx-auto max-w-page px-section-x pb-section-y lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-section-gap">
+
+    {# Sticky stage: the top half of the screen on phones (cards slide under it), the full height beside the cards on desktop #}
+    <div class="sticky top-0 z-10 h-[55svh] bg-bg lg:z-0 lg:h-svh lg:self-start lg:bg-transparent">
+      <div data-inside-stage role="img" aria-label="The Halde K64, coming apart part by part as you scroll"
+           class="group relative size-full [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
+        {% include "partials/grinder_exploded.html" with finish=default_finish %}
+
+        {# Numbered pins that follow each part on screen (positioned by JS) #}
+        {% for part in parts %}
+        <div data-pin="{{ part.key }}" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 flex items-center gap-2 opacity-0 will-change-transform">
+          <span class="h-px w-6 origin-left scale-x-(--line) bg-brass lg:w-10"></span>
+          <span class="font-mono text-caption text-brass">{{ part.number|stringformat:"02d" }}</span>
+          <span class="hidden font-mono text-caption whitespace-nowrap text-ink sm:inline">{{ part.get_key_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# The part cards: real text, read in order, that drive the explode as they scroll past #}
+    <ol data-inside-track class="relative z-0 flex flex-col gap-[40svh] pt-[8svh] pb-[30svh] lg:pt-[45svh] lg:pb-[45svh]">
+      {% for part in parts %}
+      <li data-part-card="{{ part.key }}" class="rounded-card border border-line bg-bg p-6 transition-colors duration-300 data-active:border-brass">
+        <p class="font-mono text-label tracking-label text-brass">{{ part.number|stringformat:"02d" }} · {{ part.get_key_display|upper }}</p>
+        <h3 class="mt-2 text-title font-bold">{{ part.title }}</h3>
+        <p class="mt-2 text-muted">{{ part.blurb }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+</section>

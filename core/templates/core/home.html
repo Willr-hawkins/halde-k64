@@ -54,12 +54,7 @@
   </div>
 </section>
 
-<section id="inside" aria-labelledby="inside-heading" class="border-t border-line">
-  <div class="mx-auto max-w-page px-section-x py-section-y">
-    <p class="font-mono text-label tracking-label text-brass">INSIDE THE K64</p>
-    <h2 id="inside-heading" class="mt-4 max-w-3xl text-heading font-extrabold font-stretch-112%">Taken apart, so you can see why it works.</h2>
-  </div>
-</section>
+{% include "core/partials/inside.html" %}
 
 <section id="grind" aria-labelledby="grind-heading" class="border-t border-line bg-panel">
   <div class="mx-auto max-w-page px-section-x py-section-y">
@@ -85,4 +80,5 @@
 
 {% block scripts %}
 <script type="module" src="{% static 'js/k64/hero-boot.js' %}"></script>
+<script type="module" src="{% static 'js/k64/inside-boot.js' %}"></script>
 {% endblock %}
