@@ -24,6 +24,7 @@
   --color-ink: #EDEAE3;         /* main text */
   --color-muted: #9C988F;       /* secondary text */
   --color-brass: #D9A55B;       /* accent, buttons, labels */
+  --color-error: #F08A7E;       /* form errors (8:1 on bg) */
 
   /* ---------- Fonts ---------- */
   --font-*: initial;

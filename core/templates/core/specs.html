@@ -20,7 +20,7 @@
     {# The same 3D grinder as the hero (flat poster until it loads), carried across when you move between the pages #}
     <div data-hero data-no-rise class="lg:sticky lg:top-8 lg:self-start">
       <div data-hero-stage data-vt role="img" aria-label="The Halde K64 espresso grinder{% if default_finish %} in {{ default_finish.name }}{% endif %}"
-           class="group relative h-80 [view-transition-name:k64] lg:h-[32rem] [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
+           class="group relative h-80 [view-transition-name:k64] lg:h-128 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
         {% include "partials/grinder_poster.html" with finish=default_finish %}
       </div>
     </div>

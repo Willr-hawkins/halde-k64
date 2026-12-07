@@ -8,5 +8,6 @@ admin.site.index_title = "Site data"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("", include("waitlist.urls")),
     path("", include("core.urls")),
 ]

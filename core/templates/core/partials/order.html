@@ -1,0 +1,12 @@
+{# Pre-order: the big type, placeholder ship date and price, and the waitlist signup #}
+<section id="order" aria-labelledby="order-heading" class="border-t border-line">
+  <div class="mx-auto flex max-w-page flex-wrap items-end justify-between gap-section-gap px-section-x py-section-y">
+    <div class="flex flex-[1_1_32rem] flex-col gap-5">
+      <h2 id="order-heading" data-vt class="text-mega font-black font-stretch-125% [view-transition-name:order-title]">Pre-order<br>the K64.</h2>
+      <p class="max-w-xl text-lead text-muted">First batch ships [SHIP DATE]. [PRICE], with a [DEPOSIT] deposit to hold your place.</p>
+    </div>
+    <div class="flex max-w-lg flex-[1_1_22rem]">
+      {% include "waitlist/partials/signup.html" %}
+    </div>
+  </div>
+</section>

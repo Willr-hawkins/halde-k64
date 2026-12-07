@@ -60,11 +60,7 @@
 
 {% include "core/partials/specs_summary.html" %}
 
-<section id="order" aria-labelledby="order-heading" class="border-t border-line">
-  <div class="mx-auto max-w-page px-section-x py-section-y">
-    <h2 id="order-heading" class="text-mega font-black font-stretch-125%">Pre-order<br>the K64.</h2>
-  </div>
-</section>
+{% include "core/partials/order.html" %}
 
 {{ grinder_data|json_script:"grinder-data" }}
 {% endblock %}
@@ -73,4 +69,5 @@
 <script type="module" src="{% static 'js/k64/hero-boot.js' %}"></script>
 <script type="module" src="{% static 'js/k64/inside-boot.js' %}"></script>
 <script type="module" src="{% static 'js/k64/grind.js' %}"></script>
+<script type="module" src="{% static 'js/waitlist.js' %}"></script>
 {% endblock %}

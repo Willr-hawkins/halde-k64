@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pre-order · Halde K64{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Join the waitlist to pre-order the Halde K64 single-dose flat-burr grinder.">
+{% endblock %}
+
+{% block extra_head %}
+  {% include "partials/three_importmap.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-page px-section-x pt-6 pb-section-y">
+  <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center gap-2 font-mono text-label tracking-label text-muted transition-colors hover:text-brass"><span aria-hidden="true">←</span> BACK TO THE K64</a>
+
+  <div class="mt-8 grid items-center gap-section-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+
+    {# The same 3D grinder as the hero and spec sheet, carried across when you move between the pages #}
+    {% if grinder_data.finishes %}
+    <div data-hero data-no-rise class="lg:order-2">
+      <div data-hero-stage data-vt role="img" aria-label="The Halde K64 espresso grinder{% if default_finish %} in {{ default_finish.name }}{% endif %}"
+           class="group relative h-80 [view-transition-name:k64] lg:h-144 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block [&>canvas]:size-full [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-700 data-ready:[&>canvas]:opacity-100">
+        {% include "partials/grinder_poster.html" with finish=default_finish %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-col gap-8">
+      <p class="font-mono text-label tracking-label text-brass">HALDE K64 · PRE-ORDER</p>
+      <h1 data-vt class="text-mega font-black font-stretch-125% [view-transition-name:order-title]">Pre-order<br>the K64.</h1>
+      <p class="max-w-xl text-lead text-muted">First batch ships [SHIP DATE]. [PRICE], with a [DEPOSIT] deposit to hold your place. Join the waitlist and we'll email you once, when pre-orders open.</p>
+      <div class="max-w-lg">
+        {% include "waitlist/partials/signup.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ grinder_data|json_script:"grinder-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/k64/hero-boot.js' %}"></script>
+<script type="module" src="{% static 'js/waitlist.js' %}"></script>
+{% endblock %}

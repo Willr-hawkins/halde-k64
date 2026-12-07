@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>You're on the Halde K64 list</title>
+</head>
+{# Email clients ignore stylesheets, so inline styles are the only option here (an email, not a site template) #}
+<body style="margin:0;padding:0;background:#0F0F0E;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F0F0E;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:Helvetica,Arial,sans-serif;color:#EDEAE3;">
+          <tr>
+            <td style="padding-bottom:32px;font-size:18px;font-weight:800;letter-spacing:0.12em;">HALDE</td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:8px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:0.12em;color:#D9A55B;">HALDE K64 · WAITLIST</td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:20px;font-size:34px;line-height:1.05;font-weight:800;">You're on the list.</td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:16px;font-size:16px;line-height:1.6;color:#9C988F;">
+              Thanks for signing up. We'll email <span style="color:#EDEAE3;">{{ signup.email }}</span> once, when pre-orders open{% if finish %}, and we've noted that you'd like <span style="color:#EDEAE3;">{{ finish.name }}</span>{% endif %}.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:32px;font-size:16px;line-height:1.6;color:#9C988F;">
+              That's the only email you'll get from this list. If you'd like to be removed, just reply to this email and we'll delete your details.
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #262624;padding-top:20px;font-size:13px;line-height:1.6;color:#9C988F;">
+              Halde is a fictional brand: this site is a portfolio project by <a href="https://willhawkins.studio" style="color:#EDEAE3;">Will Hawkins</a>, and no grinders will actually ship.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

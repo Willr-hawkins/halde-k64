@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy · Halde K64{% endblock %}
+
+{% block meta %}
+<meta name="description" content="How the Halde K64 waitlist uses your email address.">
+{% endblock %}
+
+{% block content %}
+<article class="mx-auto max-w-3xl px-section-x pt-6 pb-section-y">
+  <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center gap-2 font-mono text-label tracking-label text-muted transition-colors hover:text-brass"><span aria-hidden="true">←</span> BACK TO THE K64</a>
+
+  <p class="mt-8 font-mono text-label tracking-label text-brass">PRIVACY</p>
+  <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Your details, plainly.</h1>
+
+  <div class="mt-6 rounded-card border border-line-strong bg-panel p-6 text-muted">
+    <p><strong class="text-ink">Halde is a fictional brand.</strong> This site is a portfolio project by Will Hawkins. There is no grinder to buy and nothing will ship, but the waitlist is real: if you sign up, your details are stored as described below.</p>
+  </div>
+
+  <div class="mt-section-head flex flex-col gap-10 text-muted [&_h2]:mb-3 [&_h2]:text-title [&_h2]:font-bold [&_h2]:text-ink [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5">
+    <section>
+      <h2>Who looks after your data</h2>
+      <p>Will Hawkins, a freelance web developer in North Devon, UK. Contact: <a href="mailto:hello@willhawkins.studio" class="text-ink underline underline-offset-4 hover:text-brass">hello@willhawkins.studio</a>.</p>
+    </section>
+
+    <section>
+      <h2>What's stored</h2>
+      <ul>
+        <li>Your email address.</li>
+        <li>The finish you picked, if you picked one.</li>
+        <li>That you agreed to be emailed, and when you signed up.</li>
+        <li>Whether your confirmation email was sent.</li>
+      </ul>
+      <p class="mt-3">Nothing else: no name, no address, no payment details, and no tracking or advertising cookies.</p>
+    </section>
+
+    <section>
+      <h2>Why</h2>
+      <p>To send you a confirmation now and one email when pre-orders open. The legal basis is your consent, which you give with the tick box. Your email is never sold, shared for marketing, or used for anything else.</p>
+    </section>
+
+    <section>
+      <h2>Who else handles it</h2>
+      <ul>
+        <li><strong class="text-ink">Render</strong> hosts the site and its database.</li>
+        <li><strong class="text-ink">SendGrid</strong> (Twilio) sends the emails.</li>
+      </ul>
+      <p class="mt-3">They process your details only to provide those services. Their servers may be outside the UK, covered by the UK's international data transfer safeguards.</p>
+    </section>
+
+    <section>
+      <h2>How long it's kept</h2>
+      <p>Until you ask for it to be removed, or for 12 months after you signed up, whichever comes first. After that it's deleted.</p>
+    </section>
+
+    <section>
+      <h2>Getting removed, and your other rights</h2>
+      <p>Reply to the confirmation email, or email <a href="mailto:hello@willhawkins.studio" class="text-ink underline underline-offset-4 hover:text-brass">hello@willhawkins.studio</a>, and your details will be deleted. You can also ask for a copy of what's stored or for it to be corrected. If you're unhappy with how your data has been handled, you can complain to the Information Commissioner's Office (<a href="https://ico.org.uk" class="text-ink underline underline-offset-4 hover:text-brass">ico.org.uk</a>).</p>
+    </section>
+  </div>
+</article>
+{% endblock %}

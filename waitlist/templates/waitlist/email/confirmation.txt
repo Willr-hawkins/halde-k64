@@ -1,0 +1,8 @@
+{% autoescape off %}You're on the Halde K64 list.
+
+Thanks for signing up. We'll email {{ signup.email }} once, when pre-orders open{% if finish %}, and we've noted that you'd like {{ finish.name }}{% endif %}.
+
+That's the only email you'll get from this list. If you'd like to be removed, just reply to this email and we'll delete your details.
+
+Halde is a fictional brand: this site is a portfolio project by Will Hawkins (https://willhawkins.studio), and no grinders will actually ship.
+{% endautoescape %}

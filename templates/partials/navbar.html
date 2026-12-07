@@ -1,15 +1,15 @@
 <header>
-    <div class="mx-auto grid max-w-page grid-cols-[1fr_auto] items-center gap-x-7 gap-y-1 px-section-x py-4 md:flex md:py-6">
-      <a href="{% url 'core:home' %}" class="justify-self-start text-wordmark font-extrabold font-stretch-125% tracking-wordmark transition-colors hover:text-brass">HALDE</a>
-  
-      <nav aria-label="Main" class="col-span-2 row-start-2 md:ml-auto">
-        <ul class="flex gap-6 text-nav md:gap-7">
-          <li><a href="{% url 'core:home' %}#inside" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Inside</a></li>
-          <li><a href="{% url 'core:home' %}#grind" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Grind</a></li>
-          <li><a href="{% url 'core:home' %}#specs" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Specs</a></li>
-        </ul>
-      </nav>
-  
-      <a href="{% url 'core:home' %}#order" class="col-start-2 row-start-1 inline-flex min-h-11 items-center rounded-full bg-brass px-5 text-nav font-semibold text-bg transition-colors hover:bg-ink">Pre-order</a>
-    </div>
-  </header>
+  <div class="mx-auto grid max-w-page grid-cols-[1fr_auto] items-center gap-x-7 gap-y-1 px-section-x py-4 md:flex md:py-6">
+    <a href="{% url 'core:home' %}" class="justify-self-start text-wordmark font-extrabold font-stretch-125% tracking-wordmark transition-colors hover:text-brass">HALDE</a>
+
+    <nav aria-label="Main" class="col-span-2 row-start-2 md:ml-auto">
+      <ul class="flex gap-6 text-nav md:gap-7">
+        <li><a href="{% url 'core:home' %}#inside" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Inside</a></li>
+        <li><a href="{% url 'core:home' %}#grind" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Grind</a></li>
+        <li><a href="{% url 'core:home' %}#specs" class="inline-flex min-h-11 items-center transition-colors hover:text-brass">Specs</a></li>
+      </ul>
+    </nav>
+
+    <a href="{% url 'waitlist:pre_order' %}" class="col-start-2 row-start-1 inline-flex min-h-11 items-center rounded-full bg-brass px-5 text-nav font-semibold text-bg transition-colors hover:bg-ink">Pre-order</a>
+  </div>
+</header>

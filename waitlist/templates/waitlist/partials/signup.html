@@ -1,0 +1,80 @@
+{# The waitlist signup: the form (with any errors), or the result once someone has signed up. HTMX swaps this whole block. #}
+<div data-waitlist class="w-full">
+  {% if result %}
+  <div data-waitlist-result tabindex="-1" role="status" class="rounded-card border border-brass p-6 outline-none">
+    {% if result == "already" %}
+    <p class="text-title font-bold">You're already on the list.</p>
+    <p class="mt-2 text-muted"><span class="text-ink">{{ email }}</span> signed up earlier, so there's nothing more to do. We'll email you when pre-orders open.</p>
+    {% else %}
+    <p class="text-title font-bold">You're on the list.</p>
+    <p class="mt-2 text-muted">We'll email <span class="text-ink">{{ email }}</span> when pre-orders open. A confirmation is on its way now.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  {% with form=waitlist_form %}
+  <form action="{% url 'waitlist:join' %}" method="post" novalidate
+        hx-post="{% url 'waitlist:join' %}" hx-target="closest [data-waitlist]" hx-swap="outerHTML"
+        hx-sync="this:drop" hx-disabled-elt="find button[type='submit']"
+        class="group flex flex-col gap-6">
+    {% csrf_token %}
+
+    {# Email #}
+    <div class="flex flex-col gap-2.5">
+      <label for="{{ form.email.id_for_label }}" class="font-mono text-caption text-muted">EMAIL ADDRESS</label>
+      <div class="flex flex-wrap gap-2.5">
+        <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
+               value="{{ form.email.value|default_if_none:'' }}" autocomplete="email" required
+               placeholder="you@example.com"
+               {% if form.email.errors %}aria-invalid="true" aria-describedby="waitlist-email-error"{% endif %}
+               class="min-h-13 flex-[1_1_14rem] rounded-full border border-field bg-panel px-4.5 text-body text-ink placeholder:text-muted focus:border-brass aria-invalid:border-error">
+        <button type="submit"
+                class="min-h-13 rounded-full bg-brass px-6.5 text-body font-bold text-bg transition-colors hover:bg-ink disabled:cursor-wait disabled:opacity-70">
+          <span class="group-[.htmx-request]:hidden">Reserve yours</span>
+          <span class="hidden group-[.htmx-request]:inline">Reserving…</span>
+        </button>
+      </div>
+      {% if form.email.errors %}
+      <p id="waitlist-email-error" class="text-small text-error">{{ form.email.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    {# Preferred finish (optional) #}
+    <fieldset class="flex flex-col gap-2.5">
+      <legend class="mb-2.5 font-mono text-caption text-muted">PREFERRED FINISH (OPTIONAL)</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for choice in form.preferred_finish %}
+        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-nav transition-colors hover:border-brass has-checked:border-brass has-checked:text-brass has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-brass">
+          <input type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}" data-finish-choice="{{ choice.data.value.instance.slug|default:'' }}"
+                 {% if choice.data.selected %}checked{% endif %} class="sr-only">
+          {% if choice.data.value %}
+          <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="{{ choice.data.value.instance.body_colour }}"></circle></svg>
+          {% endif %}
+          {{ choice.choice_label }}
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    {# Consent #}
+    <div class="flex flex-col gap-2">
+      <label class="flex cursor-pointer items-start gap-3 text-small text-muted">
+        <input type="checkbox" name="{{ form.consent.html_name }}" id="{{ form.consent.id_for_label }}" required
+               {% if form.consent.value %}checked{% endif %}
+               {% if form.consent.errors %}aria-invalid="true" aria-describedby="waitlist-consent-error"{% endif %}
+               class="mt-0.5 size-5 shrink-0 accent-brass">
+        <span>Email me when pre-orders open. That's all I'll get, and I can ask to be removed at any time. <a href="{% url 'core:privacy' %}" class="text-ink underline underline-offset-4 hover:text-brass">How my details are used</a>.</span>
+      </label>
+      {% if form.consent.errors %}
+      <p id="waitlist-consent-error" class="text-small text-error">{{ form.consent.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    {# Honeypot: hidden from people and screen readers; bots fill it in #}
+    <div aria-hidden="true" class="absolute left-[-9999px] size-px overflow-hidden">
+      <label for="waitlist-website">Leave this empty</label>
+      <input type="text" name="{{ form.website.html_name }}" id="waitlist-website" tabindex="-1" autocomplete="off">
+    </div>
+  </form>
+  {% endwith %}
+  {% endif %}
+</div>

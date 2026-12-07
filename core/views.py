@@ -36,6 +36,8 @@ def group_specs(specs):
 
 def home(request):
     """The launch page."""
+    from waitlist.views import make_form
+
     product = get_active_product()
     grinder_data = get_grinder_data(product)
     brew_methods = list(product.brew_methods.all()) if product else []
@@ -48,6 +50,7 @@ def home(request):
         "brew_methods": brew_methods,
         "default_method": get_default_method(brew_methods),
         "launch_specs": product.specs.filter(show_on_launch_page=True) if product else [],
+        "waitlist_form": make_form(product),
     })
 
 
@@ -56,15 +59,20 @@ def specs(request):
     product = get_active_product()
     if product is None:
         raise Http404
-    
+
     grinder_data = get_grinder_data(product)
 
     return render(request, "core/specs.html", {
         "product": product,
         "grinder_data": grinder_data,
-        "default_finish": get_default_finish(get_grinder_data(product)),
+        "default_finish": get_default_finish(grinder_data),
         "spec_groups": group_specs(list(product.specs.all())),
     })
+
+
+def privacy(request):
+    """What the waitlist stores and why."""
+    return render(request, "core/privacy.html")
 
 
 def three_check(request):
