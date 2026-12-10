@@ -1,0 +1,27 @@
+{% load static %}
+{% comment %}
+  Shown when the server itself fails, so it stands alone: it doesn't extend
+  base.html, use the database, the request or any JavaScript. Django renders
+  it with an empty context. Links are plain paths rather than {% url %}.
+{% endcomment %}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Something went wrong · Halde K64</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+</head>
+<body class="bg-bg text-ink font-sans text-body antialiased">
+  <main class="mx-auto flex min-h-svh max-w-2xl flex-col items-center justify-center px-section-x py-section-y text-center">
+    <p class="text-wordmark font-extrabold font-stretch-125% tracking-wordmark">HALDE</p>
+    <p class="mt-12 font-mono text-label tracking-label text-brass">ERROR 500</p>
+    <h1 class="mt-4 text-heading font-extrabold font-stretch-112%">Something jammed on our side.</h1>
+    <p class="mt-5 text-muted">It's not anything you did. Give it a minute, then try again.</p>
+    <a href="/" class="mt-10 inline-flex min-h-11 items-center rounded-full bg-brass px-6 text-nav font-semibold text-bg transition-colors hover:bg-ink">Back to the K64</a>
+  </main>
+</body>
+</html>

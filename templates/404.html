@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · Halde K64{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+<section aria-labelledby="not-found-heading" class="relative overflow-clip">
+  <div class="relative mx-auto max-w-page px-section-x pt-12 pb-section-y md:pt-20">
+    {# Decorative, like the giant K64 on the home page #}
+    <p aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-4 text-center text-backdrop font-black text-ghost select-none">404</p>
+
+    <div class="relative mx-auto max-w-2xl text-center">
+      <p class="font-mono text-label tracking-label text-brass">ERROR 404</p>
+      <h1 id="not-found-heading" class="mt-4 text-heading font-extrabold font-stretch-112%">Nothing ground here.</h1>
+      <p class="mt-5 text-muted">The page you were after doesn't exist, or it's moved. The grinder is still where you left it.</p>
+
+      <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center rounded-full bg-brass px-6 text-nav font-semibold text-bg transition-colors hover:bg-ink">Back to the K64</a>
+        <a href="{% url 'core:specs' %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-6 text-nav transition-colors hover:border-brass hover:text-brass">See the full specs</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

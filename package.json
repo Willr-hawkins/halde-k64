@@ -1,19 +1,23 @@
 {
-    "name": "halde-k64",
-    "private": true,
-    "scripts": {
-      "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify",
-      "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --watch",
-      "vendor:three": "node scripts/vendor-three.mjs"
-    },
-    "dependencies": {
-      "three": "0.187.0"
-    },
-    "devDependencies": {
-      "@tailwindcss/cli": "4.3.5",
-      "tailwindcss": "4.3.5"
-    },
-    "engines": {
-      "node": ">=22"
-    }
+  "name": "halde-k64",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./tailwind/input.css -o ./static/css/output.css --minify",
+    "watch:css": "tailwindcss -i ./tailwind/input.css -o ./static/css/output.css --watch",
+    "vendor:three": "node scripts/vendor-three.mjs",
+    "vendor:fonts": "node scripts/vendor-fonts.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.25.12",
+    "tailwindcss": "4.3.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
+}

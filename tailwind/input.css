@@ -1,8 +1,38 @@
 @import "tailwindcss";
 
+/*
+  Self-hosted fonts (copied into static/fonts/ by `npm run vendor:fonts`).
+  The url()s are relative to static/css/output.css, where this file ends up.
+  Archivo is one variable file covering every weight and width.
+*/
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../fonts/archivo-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-500.woff2") format("woff2");
+}
+
 /* Don't scan third-party code for class names */
-@source not "../vendor";
-@source not "../js/vendor";
+@source not "../static/vendor";
+@source not "../static/js/vendor";
 
 /*
   Halde K64 design tokens.

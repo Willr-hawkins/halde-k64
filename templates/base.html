@@ -10,8 +10,12 @@
   <title>{% block title %}Halde K64{% endblock %}</title>
 
   {% block meta %}
-  <meta name="description" content="The Halde K64: a single-dose 64 mm flat-burr espresso grinder. A fictional product launch by Will Hawkins.">
+  {% include "partials/seo.html" with title="Halde K64 · Single-dose flat-burr grinder" description="The Halde K64: a single-dose 64 mm flat-burr espresso grinder. A fictional product launch by Will Hawkins." %}
   {% endblock %}
+
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#0F0F0E">
 
   {% include "partials/fonts.html" %}
   <link rel="stylesheet" href="{% static 'css/output.css' %}">

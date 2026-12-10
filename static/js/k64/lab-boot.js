@@ -13,7 +13,7 @@ function showFallback() {
   fallback.hidden = false;
 }
 
-if (!hasWebGL()) {
+if (!hasWebGL({ allowSoftware: true })) {
   showFallback();
 } else {
   import("./lab.js")

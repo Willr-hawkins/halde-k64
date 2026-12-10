@@ -1,8 +1,12 @@
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
 
 from product.models import Product, SpecGroup
+
+from .seo import home_structured_data
 
 EMPTY_GRINDER_DATA = {"finishes": [], "parts": []}
 
@@ -51,6 +55,7 @@ def home(request):
         "default_method": get_default_method(brew_methods),
         "launch_specs": product.specs.filter(show_on_launch_page=True) if product else [],
         "waitlist_form": make_form(product),
+        "structured_data": home_structured_data(request, product),
     })
 
 
@@ -73,6 +78,19 @@ def specs(request):
 def privacy(request):
     """What the waitlist stores and why."""
     return render(request, "core/privacy.html")
+
+
+@require_GET
+def robots_txt(request):
+    """Lets search engines in, keeps them out of the staff areas, and points them at the sitemap."""
+    lines = [
+        "User-agent: *",
+        "Disallow: /dashboard/",
+        "Disallow: /admin/",
+        "",
+        f"Sitemap: {request.build_absolute_uri(reverse('core:sitemap'))}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
 
 
 def three_check(request):
