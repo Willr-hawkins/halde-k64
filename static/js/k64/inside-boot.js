@@ -17,8 +17,8 @@ if (section) {
   const desktop = window.matchMedia("(min-width: 64rem)");
 
   // The line on screen that counts as "reading here": the middle on desktop,
-  // lower down on phones, where the cards sit below the sticky grinder
-  const readingLine = () => window.innerHeight * (desktop.matches ? 0.5 : 0.75);
+  // and the middle of the space under the sticky grinder (the top 60%) on phones
+  const readingLine = () => window.innerHeight * (desktop.matches ? 0.5 : 0.8);
 
   // 0 at the start of the cards, 1 at the end. Native scrolling is never changed.
   function scrollProgress() {
@@ -45,6 +45,32 @@ if (section) {
   window.addEventListener("scroll", highlightCard, { passive: true });
   highlightCard();
 
+  /*
+    When each part comes apart, in the same 0–1 units as scrollProgress().
+    A part starts moving as the card before it passes the reading line, and is
+    fully out and labelled by the time its own card lights up (halfway between
+    the two). Measured from the real card positions, and again whenever the
+    layout changes size.
+  */
+  const FINISH_AT = 0.6; // share of the gap between two cards
+
+  function measureTimings() {
+    const height = track.offsetHeight || 1;
+    const centres = cards.map((card) => (card.offsetTop + card.offsetHeight / 2) / height);
+    const timings = {};
+    centres.forEach((centre, index) => {
+      const gap = index > 0 ? centre - centres[index - 1] : (centres[1] ?? 1) - centre;
+      const start = Math.max(0, centre - gap);
+      timings[cards[index].dataset.partCard] = { start, end: start + (centre - start) * FINISH_AT };
+    });
+    return timings;
+  }
+
+  let timings = measureTimings();
+  new ResizeObserver(() => {
+    timings = measureTimings();
+  }).observe(track);
+
   if (data.parts.length > 0 && hasWebGL()) {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -60,6 +86,7 @@ if (section) {
               data,
               initialFinish: current,
               scrollProgress,
+              partTimings: () => timings,
               reducedMotion: prefersReducedMotion(),
               onReady: () => stageElement.setAttribute("data-ready", ""),
             });

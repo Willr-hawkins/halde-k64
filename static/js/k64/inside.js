@@ -2,8 +2,8 @@
   The exploded view: the grinder comes apart part by part as you scroll
   through the callout cards, and numbered pins follow each part on screen.
 
-  Each part starts moving a little after the one before it (in the parts'
-  database order), using its explode offset from the database. The model eases
+  Each part comes apart in step with its own card (timings measured by
+  inside-boot.js), using its explode offset from the database. The model eases
   towards the scroll position, so fast scrolling never makes it jump.
 */
 
@@ -16,11 +16,9 @@ import { clamp, damp, ease } from "./motion.js";
 import { createStage } from "./stage.js";
 import { pauseWhenHidden } from "./support.js";
 
-const STAGGER = 0.55; // share of the scroll over which the parts' start times are spread
-const SPAN = 0.35; // share of the scroll each part takes to move
 const PIN_GAP = 6; // minimum pixels between pins, so they never overlap
 
-export function startInside({ section, container, data, initialFinish, scrollProgress, reducedMotion, onReady }) {
+export function startInside({ section, container, data, initialFinish, scrollProgress, partTimings, reducedMotion, onReady }) {
   const stage = createStage(container);
   const lighting = addLighting(stage);
   const grinder = createGrinder(data);
@@ -32,15 +30,16 @@ export function startInside({ section, container, data, initialFinish, scrollPro
 
   // A fixed viewpoint (no dragging here: scrolling is the interaction)
   const view = { target: new THREE.Vector3(0, 2.2, 0) };
-  // Extra room top and bottom: the cup swings towards the camera, which makes it look lower on screen
-  const frameGrinder = createFraming(stage, view, grinder, { margin: 1.15, padding: 48 });
+  // Extra room top and bottom: the cup swings towards the camera, which makes it look lower on screen.
+  // Phones get a tighter frame, so the grinder fills the smaller stage.
+  const phone = !window.matchMedia("(min-width: 64rem)").matches;
+  const frameGrinder = createFraming(stage, view, grinder, phone ? { margin: 1.04, padding: 20 } : { margin: 1.15, padding: 48 });
 
-  const last = Math.max(data.parts.length - 1, 1);
   const parts = data.parts
     .filter((p) => grinder.parts[p.key])
-    .map((p, index) => ({
+    .map((p) => ({
       ...grinder.parts[p.key],
-      start: (index / last) * STAGGER,
+      key: p.key,
       anchor: ANCHORS[p.key] ?? [0.7, 0],
       pin: section.querySelector(`[data-pin="${p.key}"]`),
       amount: 0,
@@ -55,10 +54,12 @@ export function startInside({ section, container, data, initialFinish, scrollPro
     const target = reducedMotion ? 1 : scrollProgress();
     progress = reducedMotion ? 1 : damp(progress, target, 8, delta);
 
-    // Each part moves during its own slice of the scroll
+    // Each part moves during its own slice of the scroll, lined up with its card
+    const timings = partTimings();
     let furthest = 0;
     for (const part of parts) {
-      part.amount = ease(clamp((progress - part.start) / SPAN));
+      const { start, end } = timings[part.key] ?? { start: 0, end: 1 };
+      part.amount = ease(clamp((progress - start) / Math.max(end - start, 0.001)));
       part.group.position.copy(part.home).addScaledVector(part.offset, part.amount);
       furthest = Math.max(furthest, part.amount);
     }
