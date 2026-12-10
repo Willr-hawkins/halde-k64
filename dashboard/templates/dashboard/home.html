@@ -80,6 +80,14 @@
         <span class="text-small text-muted">Search, export, remove people and resend confirmation emails.</span>
       </a>
     </li>
+    {% for section in sections %}
+      <li>
+        <a href="{% url 'dashboard:manage_list' section.slug %}" class="flex h-full flex-col gap-2 rounded-card border border-line p-6 transition-colors hover:border-brass">
+          <span class="text-title font-bold">{{ section.title }}</span>
+          <span class="text-small text-muted">{{ section.description }}</span>
+        </a>
+      </li>
+    {% endfor %}
   </ul>
 </section>
 {% endblock %}

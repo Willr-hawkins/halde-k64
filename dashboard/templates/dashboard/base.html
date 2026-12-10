@@ -4,48 +4,52 @@
 <meta name="robots" content="noindex, nofollow">
 {% endblock %}
 
-{# The dashboard has it's own header and no public footer #}
+{# The dashboard has its own header and no public footer #}
 {% block header %}
-{% with current=request.resolver_match.url_name %}
-<header class="border-t border-line">
-    <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-8 gap-y-2 px-section-x py-4">
-        <a href="{% url 'dashboard:home' %}" class="flex items-baseline gap-2.5">
-            <span class="text-wordmark font-extrabold font-stretch-125% tracking-wordmark">HALDE</span>
-            <span class="font-mono text-caption tracking-label text-brass">DASHBOARD</span>
-        </a>
+{% with current=request.resolver_match.url_name current_section=request.resolver_match.kwargs.section %}
+<header class="border-b border-line">
+  <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-8 gap-y-2 px-section-x py-4">
+    <a href="{% url 'dashboard:home' %}" class="flex items-baseline gap-2.5">
+      <span class="text-wordmark font-extrabold font-stretch-125% tracking-wordmark">HALDE</span>
+      <span class="font-mono text-caption tracking-label text-brass">DASHBOARD</span>
+    </a>
 
-        {% if user.is_staff %}
-            <nav aria-label="Dashboard" class="order-3 w-full overflow-x-auto md:order-0 md:w-auto">
-                <ul class="flex gap-6 text-nav whitespace-nowrap">
-                <li><a href="{% url 'dashboard:home' %}" {% if current == "home" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Overview</a></li>
-                <li><a href="{% url 'dashboard:waitlist' %}" {% if current|slice:":8" == "waitlist" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Waitlist</a></li>
-                </ul>
-            </nav>
+    {% if user.is_staff %}
+    <nav aria-label="Dashboard" class="order-3 w-full md:order-0 md:w-auto">
+      <ul class="flex flex-wrap gap-x-6 text-nav whitespace-nowrap">
+        <li><a href="{% url 'dashboard:home' %}" {% if current == "home" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Overview</a></li>
+        <li><a href="{% url 'dashboard:waitlist' %}" {% if current|slice:":8" == "waitlist" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Waitlist</a></li>
+        <li><a href="{% url 'dashboard:manage_list' 'finishes' %}" {% if current_section == "finishes" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Finishes</a></li>
+        <li><a href="{% url 'dashboard:manage_list' 'parts' %}" {% if current_section == "parts" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Parts</a></li>
+        <li><a href="{% url 'dashboard:manage_list' 'specs' %}" {% if current_section == "specs" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Specs</a></li>
+        <li><a href="{% url 'dashboard:manage_list' 'brew-methods' %}" {% if current_section == "brew-methods" %}aria-current="page"{% endif %} class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">Brew methods</a></li>
+      </ul>
+    </nav>
 
-            <div class="ml-auto flex items-center gap-5 text-small">
-                <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-brass">View site <span aria-hidden="true" class="ml-1">↗</span></a>
-                <form action="{% url 'dashboard:logout' %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 transition-colors hover:border-brass">Log out</button>
-                </form>
-            </div>
-        {% endif %}
+    <div class="ml-auto flex items-center gap-5 text-small">
+      <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-brass">View site <span aria-hidden="true" class="ml-1">↗</span></a>
+      <form action="{% url 'dashboard:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 transition-colors hover:border-brass">Log out</button>
+      </form>
     </div>
+    {% endif %}
+  </div>
 </header>
 {% endwith %}
 {% endblock %}
 
 {% block content %}
 <div class="mx-auto max-w-page px-section-x py-10 md:py-14">
-    {% if messages %}
-        <div role="status" class="mb-8 flex flex-col gap-3">
-            {% for message in messages %}
-                <p class="rounded-card border px-5 py-4 text-small {% if message.level_tag == 'error' %}border-error text-error{% else %}border-brass text-ink{% endif %}">{{ message }}</p>
-            {% endfor %}
-        </div>
-    {% endif %}
+  {% if messages %}
+  <div role="status" class="mb-8 flex flex-col gap-3">
+    {% for message in messages %}
+    <p class="rounded-card border px-5 py-4 text-small {% if message.level_tag == 'error' %}border-error text-error{% else %}border-brass text-ink{% endif %}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
 
-    {% block dashboard %}{% endblock %}
+  {% block dashboard %}{% endblock %}
 </div>
 {% endblock %}
 

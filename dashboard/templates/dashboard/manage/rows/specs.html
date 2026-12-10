@@ -1,0 +1,8 @@
+<div class="min-w-0">
+    <p class="flex flex-wrap items-center gap-2">
+      <span class="font-semibold">{{ item.label }}</span>
+      {% if item.show_on_launch_page %}<span class="rounded-full border border-line-strong px-2.5 py-0.5 font-mono text-caption text-muted">LAUNCH PAGE</span>{% endif %}
+    </p>
+    <p class="{% if item.has_placeholder %}text-muted{% endif %}">{{ item.value }}</p>
+    <p class="font-mono text-caption text-muted">{{ item.get_group_display|upper }}</p>
+  </div>

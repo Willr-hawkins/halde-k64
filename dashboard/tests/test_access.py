@@ -9,7 +9,18 @@ pytestmark = pytest.mark.django_db
 
 def dashboard_urls(signup):
     """Every dashboard page, so new ones can't be added without being access-tested."""
-    return [
+    finish = signup.preferred_finish
+    manage = [
+        ("get", reverse("dashboard:manage_list", args=["finishes"])),
+        ("get", reverse("dashboard:manage_add", args=["finishes"])),
+        ("post", reverse("dashboard:manage_add", args=["finishes"])),
+        ("get", reverse("dashboard:manage_edit", args=["finishes", finish.pk])),
+        ("post", reverse("dashboard:manage_edit", args=["finishes", finish.pk])),
+        ("get", reverse("dashboard:manage_delete", args=["finishes", finish.pk])),
+        ("post", reverse("dashboard:manage_delete", args=["finishes", finish.pk])),
+        ("post", reverse("dashboard:manage_move", args=["finishes", finish.pk, "up"])),
+    ]
+    return manage + [
         ("get", reverse("dashboard:home")),
         ("get", reverse("dashboard:waitlist")),
         ("get", reverse("dashboard:waitlist_export")),
@@ -25,15 +36,15 @@ def regular_user(django_user_model):
 
 
 class TestAccess:
-    def test_signed_out_visitors_are_sent_to_login(self, client, make_signup):
-        signup = make_signup()
+    def test_signed_out_visitors_are_sent_to_login(self, client, make_signup, make_finish):
+        signup = make_signup(preferred_finish=make_finish())
         for method, url in dashboard_urls(signup):
             response = getattr(client, method)(url)
             assertRedirects(response, f"{reverse('dashboard:login')}?next={url}", fetch_redirect_response=False)
         signup.refresh_from_db()  # the POST to remove didn't delete anything
 
-    def test_non_staff_are_forbidden(self, client, regular_user, make_signup):
-        signup = make_signup()
+    def test_non_staff_are_forbidden(self, client, regular_user, make_signup, make_finish):
+        signup = make_signup(preferred_finish=make_finish())
         client.force_login(regular_user)
         for method, url in dashboard_urls(signup):
             assert getattr(client, method)(url).status_code == 403

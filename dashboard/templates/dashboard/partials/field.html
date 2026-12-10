@@ -1,0 +1,28 @@
+{# One form field: label, input, help and error, linked together for screen readers #}
+{% with id=field.id_for_label name=field.html_name type=field.widget_type %}
+<div class="flex flex-col gap-2">
+  {% if type == "checkbox" %}
+  <label for="{{ id }}" class="flex cursor-pointer items-start gap-3">
+    {{ field }}
+    <span>{{ field.label }}</span>
+  </label>
+  {% else %}
+  <div class="flex items-baseline justify-between gap-4">
+    <label for="{{ id }}" class="font-mono text-caption text-muted">{{ field.label|upper }}</label>
+    {% if type == "range" %}<output for="{{ id }}" data-range-output class="font-mono text-small">{{ field.value|floatformat:2 }}</output>{% endif %}
+  </div>
+  {% if type == "colour" %}
+  <div class="flex gap-3">
+    <input type="color" value="{{ field.value|default:'#000000'|lower }}" data-colour-picker="{{ name }}" aria-label="Pick the {{ field.label|lower }}"
+           class="h-11 w-14 shrink-0 cursor-pointer rounded-card border border-field bg-panel p-1">
+    {{ field }}
+  </div>
+  {% else %}
+  {{ field }}
+  {% endif %}
+  {% endif %}
+
+  {% if field.help_text %}<p id="{{ name }}-help" class="text-small text-muted">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p id="{{ name }}-error" class="text-small text-error">{{ error }}</p>{% endfor %}
+</div>
+{% endwith %}

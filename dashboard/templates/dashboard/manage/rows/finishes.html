@@ -1,0 +1,13 @@
+<div class="flex items-center gap-4">
+    <svg viewBox="0 0 40 40" class="size-10 shrink-0" aria-hidden="true">
+      <circle cx="20" cy="20" r="20" fill="{{ item.body_colour }}"></circle>
+      <circle cx="20" cy="20" r="6" fill="{{ item.logo_colour }}"></circle>
+    </svg>
+    <div class="min-w-0">
+      <p class="flex flex-wrap items-center gap-2 font-semibold">
+        {{ item.name }}
+        {% if item.is_default %}<span class="rounded-full border border-brass px-2.5 py-0.5 font-mono text-caption text-brass">DEFAULT</span>{% endif %}
+      </p>
+      <p class="font-mono text-caption text-muted">{{ item.body_colour }} · METAL {{ item.metalness|floatformat:2 }} · ROUGH {{ item.roughness|floatformat:2 }} · COAT {{ item.clearcoat|floatformat:2 }}</p>
+    </div>
+  </div>

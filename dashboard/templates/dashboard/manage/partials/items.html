@@ -1,0 +1,51 @@
+{# The list of items with move, edit and delete. Swapped in by HTMX after a move. #}
+{% if moved %}
+{% for item in items %}{% if item.pk == moved %}<p role="status" class="sr-only">Moved {{ item }} {{ direction }}.</p>{% endif %}{% endfor %}
+{% endif %}
+
+{% if items %}
+<ol class="border-t border-line-strong" data-moved-direction="{{ direction|default:'' }}">
+  {% for item in items %}
+  <li class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-4">
+    <div class="min-w-0 flex-[1_1_18rem]">
+      {% include section.row_template %}
+    </div>
+
+    <div class="flex items-center gap-2">
+      {# Reorder: up and down, keyboard friendly #}
+      <form method="post" action="{% url 'dashboard:manage_move' section.slug item.pk 'up' %}"
+            hx-post="{% url 'dashboard:manage_move' section.slug item.pk 'up' %}" hx-target="#manage-items" hx-disabled-elt="find button">
+        {% csrf_token %}
+        <button type="submit" {% if forloop.first %}disabled{% endif %} {% if item.pk == moved %}data-focus data-direction="up"{% endif %}
+                class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong">
+          <span aria-hidden="true">↑</span><span class="sr-only">Move {{ item }} up</span>
+        </button>
+      </form>
+      <form method="post" action="{% url 'dashboard:manage_move' section.slug item.pk 'down' %}"
+            hx-post="{% url 'dashboard:manage_move' section.slug item.pk 'down' %}" hx-target="#manage-items" hx-disabled-elt="find button">
+        {% csrf_token %}
+        <button type="submit" {% if forloop.last %}disabled{% endif %} {% if item.pk == moved %}data-focus data-direction="down"{% endif %}
+                class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong">
+          <span aria-hidden="true">↓</span><span class="sr-only">Move {{ item }} down</span>
+        </button>
+      </form>
+
+      <a href="{% url 'dashboard:manage_edit' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-brass">
+        Edit<span class="sr-only"> {{ item }}</span>
+      </a>
+      {% if section.can_delete %}
+      <a href="{% url 'dashboard:manage_delete' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-error hover:text-error">
+        Delete<span class="sr-only"> {{ item }}</span>
+      </a>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="rounded-card border border-line p-8 text-center">
+  <p class="text-title font-bold">No {{ section.title|lower }} yet.</p>
+  {% if section.can_add %}<p class="mt-2 text-muted"><a href="{% url 'dashboard:manage_add' section.slug %}" class="text-ink underline underline-offset-4 hover:text-brass">Add the first {{ section.singular }}</a></p>
+  {% else %}<p class="mt-2 text-muted">Run <code class="font-mono">python manage.py seed_data</code> to add them.</p>{% endif %}
+</div>
+{% endif %}

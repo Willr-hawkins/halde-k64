@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ section.title }} · Halde dashboard{% endblock %}
+
+{% block dashboard %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-heading font-extrabold font-stretch-112%">{{ section.title }}</h1>
+    <p class="mt-2 max-w-xl text-muted">{{ section.description }}</p>
+  </div>
+  {% if section.can_add %}
+  <a href="{% url 'dashboard:manage_add' section.slug %}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-brass px-5 text-nav font-semibold text-bg transition-colors hover:bg-ink">
+    <span aria-hidden="true">+</span> Add {{ section.singular }}
+  </a>
+  {% endif %}
+</div>
+
+<div id="manage-items" class="mt-8">
+  {% include "dashboard/manage/partials/items.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

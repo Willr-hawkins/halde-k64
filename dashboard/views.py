@@ -15,6 +15,7 @@ from waitlist.models import WaitlistSignup
 
 from .decorators import manager_required
 from .forms import WaitlistFilterForm
+from .sections import SECTIONS
 
 PAGE_SIZE = 25
 
@@ -45,6 +46,7 @@ def home(request):
         "failed": signups.filter(confirmation_sent=False).exclude(confirmation_error="").count(),
         "breakdown": finish_breakdown(product, total),
         "recent": signups.select_related("preferred_finish")[:5],
+        "sections": SECTIONS.values(),
     })
 
 
