@@ -126,5 +126,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # Authentication
-
 AUTH_USER_MODEL = "core.User"
+
+
+# The staff dashboard has its own loging page; there's no public sign-up
+LOGIN_URL = "dashboard:login"
+LOGIN_REDIRECT_URL = "dashboard:home"
+LOGOUT_REDIRECT_URL = "dashboard:login"

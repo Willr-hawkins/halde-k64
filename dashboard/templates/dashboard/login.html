@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Log in · Halde dashboard{% endblock %}
+
+{% block dashboard %}
+<div class="mx-auto max-w-md pt-6 md:pt-12">
+  <p class="font-mono text-label tracking-label text-brass">STAFF ONLY</p>
+  <h1 class="mt-3 text-heading font-extrabold font-stretch-112%">Log in</h1>
+
+  <form method="post" novalidate class="mt-8 flex flex-col gap-6">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if form.non_field_errors %}
+        <p id="login-error" role="alert" class="rounded-card border border-error px-5 py-4 text-small text-error">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+
+    <div class="flex flex-col gap-2.5">
+      <label for="{{ form.username.id_for_label }}" class="font-mono text-caption text-muted">USERNAME</label>
+      <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+             value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" autocapitalize="none" required autofocus
+             {% if form.errors %}aria-invalid="true" aria-describedby="login-error"{% endif %}
+             class="min-h-13 rounded-card border border-field bg-panel px-4.5 text-body focus:border-brass">
+    </div>
+
+    <div class="flex flex-col gap-2.5">
+      <label for="{{ form.password.id_for_label }}" class="font-mono text-caption text-muted">PASSWORD</label>
+      <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+             autocomplete="current-password" required
+             {% if form.errors %}aria-invalid="true" aria-describedby="login-error"{% endif %}
+             class="min-h-13 rounded-card border border-field bg-panel px-4.5 text-body focus:border-brass">
+    </div>
+
+    <button type="submit" class="min-h-13 rounded-full bg-brass px-6 text-body font-bold text-bg transition-colors hover:bg-ink">Log in</button>
+  </form>
+</div>
+{% endblock %}

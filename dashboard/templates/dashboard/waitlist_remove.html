@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Remove signup · Halde dashboard{% endblock %}
+
+{% block dashboard %}
+<div class="max-w-xl">
+  <a href="{% url 'dashboard:waitlist' %}" class="inline-flex min-h-11 items-center gap-2 font-mono text-label tracking-label text-muted transition-colors hover:text-brass"><span aria-hidden="true">←</span> BACK TO THE WAITLIST</a>
+
+  <h1 class="mt-6 text-heading font-extrabold font-stretch-112%">Remove this signup?</h1>
+  <p class="mt-4 text-lead text-muted"><span class="break-all text-ink">{{ signup.email }}</span> will be deleted from the waitlist straight away. This can't be undone.</p>
+  <p class="mt-2 text-muted">Signed up {{ signup.created_at|date:"j M Y" }}{% if signup.preferred_finish %}, preferring {{ signup.preferred_finish.name }}{% endif %}.</p>
+
+  <div class="mt-8 flex flex-wrap gap-3">
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="min-h-13 rounded-full bg-error px-6 font-bold text-bg transition-colors hover:bg-ink">Yes, remove them</button>
+    </form>
+    <a href="{% url 'dashboard:waitlist' %}" class="inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold transition-colors hover:border-brass">Cancel</a>
+  </div>
+</div>
+{% endblock %}

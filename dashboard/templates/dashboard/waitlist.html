@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Waitlist · Halde dashboard{% endblock %}
+
+{% block dashboard %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="text-heading font-extrabold font-stretch-112%">Waitlist</h1>
+  <a id="waitlist-export" href="{% url 'dashboard:waitlist_export' %}{% if query_string %}?{{ query_string }}{% endif %}"
+     class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass">
+    Export CSV <span aria-hidden="true">↓</span>
+  </a>
+</div>
+
+{# Filters: update the results as you type or choose (HTMX), or press Apply without JavaScript #}
+<form method="get" role="search" aria-label="Filter the waitlist"
+      hx-get="{% url 'dashboard:waitlist' %}" hx-target="#waitlist-results" hx-push-url="true"
+      hx-trigger="input changed delay:300ms from:[name=q], change from:select" hx-indicator="#waitlist-results"
+      class="mt-8 flex flex-wrap items-end gap-4">
+  <div class="flex flex-[1_1_16rem] flex-col gap-2">
+    <label for="waitlist-q" class="font-mono text-caption text-muted">SEARCH EMAIL</label>
+    <input type="search" name="q" id="waitlist-q" value="{{ form.data.q|default:'' }}" placeholder="e.g. gmail.com" autocomplete="off"
+           class="min-h-11 rounded-full border border-field bg-panel px-4.5 focus:border-brass">
+  </div>
+  <div class="flex flex-col gap-2">
+    <label for="waitlist-finish" class="font-mono text-caption text-muted">FINISH</label>
+    <select name="finish" id="waitlist-finish" class="min-h-11 rounded-full border border-field bg-panel px-4 focus:border-brass">
+      <option value="">Any finish</option>
+      {% for finish in finishes %}
+        <option value="{{ finish.slug }}" {% if form.data.finish == finish.slug %}selected{% endif %}>{{ finish.name }}</option>
+      {% endfor %}
+      <option value="none" {% if form.data.finish == "none" %}selected{% endif %}>No preference</option>
+    </select>
+  </div>
+  <div class="flex flex-col gap-2">
+    <label for="waitlist-sort" class="font-mono text-caption text-muted">SORT</label>
+    <select name="sort" id="waitlist-sort" class="min-h-11 rounded-full border border-field bg-panel px-4 focus:border-brass">
+      {% for value, label in form.fields.sort.choices %}
+        <option value="{{ value }}" {% if form.data.sort == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {# Only needed without JavaScript; HTMX updates as you go #}
+  <noscript><button type="submit" class="min-h-11 rounded-full bg-brass px-5 font-semibold text-bg">Apply</button></noscript>
+</form>
+
+<div id="waitlist-results" aria-live="polite" class="mt-8 transition-opacity [&.htmx-request]:opacity-50">
+  {% include "dashboard/partials/waitlist_results.html" %}
+</div>
+{% endblock %}

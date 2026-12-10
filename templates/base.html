@@ -26,13 +26,13 @@
 <body class="bg-bg text-ink font-sans text-body antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-brass focus:px-5 focus:py-3 focus:text-nav focus:font-semibold focus:text-bg">Skip to content</a>
 
-  {% include "partials/navbar.html" %}
+  {% block header %}{% include "partials/navbar.html" %}{% endblock %}
 
   <main id="main">
     {% block content %}{% endblock %}
   </main>
 
-  {% include "partials/footer.html" %}
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
 
   {% block scripts %}{% endblock %}
 </body>

@@ -1,0 +1,32 @@
+{# One signup. On phones each row becomes a small card, labelled from data-label. #}
+<tr id="signup-{{ signup.pk }}" class="border-b border-line align-top max-md:block max-md:py-4">
+  <td data-label="Email" class="py-4 pr-4 break-all max-md:block max-md:py-1 max-md:font-semibold">{{ signup.email }}</td>
+  <td data-label="Finish" class="py-4 pr-4 max-md:flex max-md:justify-between max-md:py-1 max-md:before:font-mono max-md:before:text-caption max-md:before:text-muted max-md:before:content-[attr(data-label)]">{{ signup.preferred_finish.name|default:"No preference" }}</td>
+  <td data-label="Signed up" class="py-4 pr-4 whitespace-nowrap max-md:flex max-md:justify-between max-md:py-1 max-md:before:font-mono max-md:before:text-caption max-md:before:text-muted max-md:before:content-[attr(data-label)]"><time datetime="{{ signup.created_at|date:'c' }}">{{ signup.created_at|date:"j M Y, H:i" }}</time></td>
+  <td data-label="Confirmation" class="py-4 pr-4 max-md:flex max-md:justify-between max-md:py-1 max-md:before:font-mono max-md:before:text-caption max-md:before:text-muted max-md:before:content-[attr(data-label)]">
+    {% if signup.confirmation_sent %}
+    <span>Sent{% if just_resent %} just now{% endif %}</span>
+    {% elif signup.confirmation_error %}
+    <span class="text-error">Failed{% if just_resent %} again{% endif %}<span class="sr-only">: {{ signup.confirmation_error }}</span></span>
+    {% else %}
+    <span class="text-muted">Pending</span>
+    {% endif %}
+  </td>
+  <td class="py-4 max-md:block max-md:pt-3">
+    <div class="flex justify-end gap-2 max-md:justify-start">
+      {% if not signup.confirmation_sent %}
+      <form action="{% url 'dashboard:waitlist_resend' signup.pk %}" method="post"
+            hx-post="{% url 'dashboard:waitlist_resend' signup.pk %}" hx-target="#signup-{{ signup.pk }}" hx-swap="outerHTML"
+            hx-disabled-elt="find button">
+        {% csrf_token %}
+        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 text-small transition-colors hover:border-brass disabled:opacity-60">
+          Resend<span class="sr-only"> confirmation to {{ signup.email }}</span>
+        </button>
+      </form>
+      {% endif %}
+      <a href="{% url 'dashboard:waitlist_remove' signup.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-error hover:text-error">
+        Remove<span class="sr-only"> {{ signup.email }}</span>
+      </a>
+    </div>
+  </td>
+</tr>

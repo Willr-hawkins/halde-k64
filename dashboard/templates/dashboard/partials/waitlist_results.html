@@ -1,0 +1,69 @@
+{# The waitlist table, count and paging. Swapped in by HTMX when the filters change. #}
+<p class="font-mono text-caption text-muted">
+    {% if filtering %}{{ page.paginator.count }} OF {{ total }} SIGNUPS MATCH{% else %}{{ total }} SIGNUP{{
+    total|pluralize:"S" }}{% endif %}
+</p>
+
+{# On HTMX updates, keep the export link (outside this block) in step with the filters #}
+{% if oob %}
+<a id="waitlist-export" hx-swap-oob="true"
+    href="{% url 'dashboard:waitlist_export' %}{% if query_string %}?{{ query_string }}{% endif %}"
+    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass">
+    Export CSV <span aria-hidden="true">↓</span>
+</a>
+{% endif %}
+
+{% if page.object_list %}
+<table class="mt-4 w-full border-t border-line-strong text-left">
+    <caption class="sr-only">Waitlist signups{% if page.paginator.num_pages > 1 %}, page {{ page.number }} of {{
+        page.paginator.num_pages }}{% endif %}</caption>
+    <thead class="max-md:sr-only">
+        <tr class="font-mono text-caption text-muted">
+            <th scope="col" class="py-3 pr-4 font-normal">EMAIL</th>
+            <th scope="col" class="py-3 pr-4 font-normal">FINISH</th>
+            <th scope="col" class="py-3 pr-4 font-normal">SIGNED UP</th>
+            <th scope="col" class="py-3 pr-4 font-normal">CONFIRMATION</th>
+            <th scope="col" class="py-3 font-normal"><span class="sr-only">Actions</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for signup in page.object_list %}
+        {% include "dashboard/partials/waitlist_row.html" %}
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if page.paginator.num_pages > 1 %}
+<nav aria-label="Waitlist pages" class="mt-6 flex items-center justify-between gap-4">
+    {% if page.has_previous %}
+    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}"
+        hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}"
+        hx-target="#waitlist-results" hx-push-url="true" hx-indicator="#waitlist-results"
+        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass"><span
+            aria-hidden="true">←</span>&nbsp;Previous</a>
+    {% else %}<span></span>{% endif %}
+    <span class="font-mono text-caption text-muted">PAGE {{ page.number }} OF {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}
+    <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}"
+        hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}"
+        hx-target="#waitlist-results" hx-push-url="true" hx-indicator="#waitlist-results"
+        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass">Next&nbsp;<span
+            aria-hidden="true">→</span></a>
+    {% else %}
+    <span></span>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% elif filtering %}
+<div class="mt-4 rounded-card border border-line p-8 text-center">
+    <p class="text-title font-bold">No signups match.</p>
+    <p class="mt-2 text-muted">Try a different search or finish. <a href="{% url 'dashboard:waitlist' %}"
+            class="text-ink underline underline-offset-4 hover:text-brass">Clear the filters</a></p>
+</div>
+{% else %}
+<div class="mt-4 rounded-card border border-line p-8 text-center">
+    <p class="text-title font-bold">No one has signed up yet.</p>
+    <p class="mt-2 text-muted">Signups from the pre-order form will appear here.</p>
+</div>
+{% endif %}

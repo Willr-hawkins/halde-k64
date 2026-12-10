@@ -1,0 +1,85 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Overview · Halde dashboard{% endblock %}
+
+{% block dashboard %}
+<h1 class="text-heading font-extrabold font-stretch-112%">Overview</h1>
+
+{# The headline numbers #}
+<dl class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+  <div class="rounded-card border border-line bg-panel p-6">
+    <dt class="font-mono text-caption text-muted">ON THE WAITLIST</dt>
+    <dd class="mt-2 text-dial font-extrabold">{{ total }}</dd>
+  </div>
+  <div class="rounded-card border border-line bg-panel p-6">
+    <dt class="font-mono text-caption text-muted">JOINED IN THE LAST 7 DAYS</dt>
+    <dd class="mt-2 text-dial font-extrabold">{{ this_week }}</dd>
+  </div>
+  <div class="rounded-card border p-6 {% if failed %}border-error bg-panel{% else %}border-line bg-panel{% endif %}">
+    <dt class="font-mono text-caption text-muted">CONFIRMATION EMAILS FAILED</dt>
+    <dd class="mt-2 flex items-baseline gap-3">
+      <span class="text-dial font-extrabold {% if failed %}text-error{% endif %}">{{ failed }}</span>
+      {% if failed %}<a href="{% url 'dashboard:waitlist' %}" class="text-small underline underline-offset-4 hover:text-brass">Review and resend</a>{% endif %}
+    </dd>
+  </div>
+</dl>
+
+<div class="mt-10 grid gap-10 lg:grid-cols-2">
+  {# Preferred finish breakdown #}
+  <section aria-labelledby="breakdown-heading">
+    <h2 id="breakdown-heading" class="font-mono text-label tracking-label text-brass">PREFERRED FINISH</h2>
+    <ul class="mt-4 flex flex-col gap-5 border-t border-line-strong pt-5">
+      {% for row in breakdown %}
+        <li class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-2.5">
+                {% if row.colour %}
+                    <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="{{ row.colour }}"></circle></svg>
+                {% else %}
+                    <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#6A6862" stroke-width="2"></circle></svg>
+                {% endif %}
+                {{ row.name }}
+            </span>
+            <span class="font-mono text-small text-muted">{{ row.count }} · {{ row.percent }}%</span>
+            </div>
+            <progress value="{{ row.count }}" max="{{ total|default:1 }}" aria-label="{{ row.name }}: {{ row.percent }}%"
+                    class="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-brass [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-brass"></progress>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# Recent signups #}
+  <section aria-labelledby="recent-heading">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="recent-heading" class="font-mono text-label tracking-label text-brass">RECENT SIGNUPS</h2>
+      <a href="{% url 'dashboard:waitlist' %}" class="text-small text-muted transition-colors hover:text-brass">See all <span aria-hidden="true">→</span></a>
+    </div>
+    {% if recent %}
+        <ul class="mt-4 border-t border-line-strong">
+        {% for signup in recent %}
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-4">
+                <span class="break-all">{{ signup.email }}</span>
+                <span class="font-mono text-caption text-muted">{{ signup.preferred_finish.name|default:"No preference" }} · {{ signup.created_at|timesince }} ago</span>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="mt-4 border-t border-line-strong pt-5 text-muted">No one has signed up yet. New signups will appear here.</p>
+    {% endif %}
+  </section>
+</div>
+
+{# Management areas #}
+<section aria-labelledby="manage-heading" class="mt-12">
+  <h2 id="manage-heading" class="font-mono text-label tracking-label text-brass">MANAGE</h2>
+  <ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <li>
+      <a href="{% url 'dashboard:waitlist' %}" class="flex h-full flex-col gap-2 rounded-card border border-line p-6 transition-colors hover:border-brass">
+        <span class="text-title font-bold">Waitlist</span>
+        <span class="text-small text-muted">Search, export, remove people and resend confirmation emails.</span>
+      </a>
+    </li>
+  </ul>
+</section>
+{% endblock %}
