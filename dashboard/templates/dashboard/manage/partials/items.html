@@ -17,7 +17,7 @@
             hx-post="{% url 'dashboard:manage_move' section.slug item.pk 'up' %}" hx-target="#manage-items" hx-disabled-elt="find button">
         {% csrf_token %}
         <button type="submit" {% if forloop.first %}disabled{% endif %} {% if item.pk == moved %}data-focus data-direction="up"{% endif %}
-                class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong">
+                class="grid size-11 place-items-center rounded-full border border-line-strong hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong press">
           <span aria-hidden="true">↑</span><span class="sr-only">Move {{ item }} up</span>
         </button>
       </form>
@@ -25,16 +25,16 @@
             hx-post="{% url 'dashboard:manage_move' section.slug item.pk 'down' %}" hx-target="#manage-items" hx-disabled-elt="find button">
         {% csrf_token %}
         <button type="submit" {% if forloop.last %}disabled{% endif %} {% if item.pk == moved %}data-focus data-direction="down"{% endif %}
-                class="grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong">
+                class="grid size-11 place-items-center rounded-full border border-line-strong hover:border-brass disabled:opacity-30 disabled:hover:border-line-strong press">
           <span aria-hidden="true">↓</span><span class="sr-only">Move {{ item }} down</span>
         </button>
       </form>
 
-      <a href="{% url 'dashboard:manage_edit' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-brass">
+      <a href="{% url 'dashboard:manage_edit' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small hover:border-brass press">
         Edit<span class="sr-only"> {{ item }}</span>
       </a>
       {% if section.can_delete %}
-      <a href="{% url 'dashboard:manage_delete' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-error hover:text-error">
+      <a href="{% url 'dashboard:manage_delete' section.slug item.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small hover:border-error hover:text-error press">
         Delete<span class="sr-only"> {{ item }}</span>
       </a>
       {% endif %}

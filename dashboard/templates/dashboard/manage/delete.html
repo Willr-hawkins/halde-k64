@@ -9,7 +9,7 @@
   {% if blocked %}
   <h1 class="mt-6 text-heading font-extrabold font-stretch-112%">{{ item }} can't be deleted yet</h1>
   <p class="mt-4 text-lead text-muted">It's the default finish, and there always has to be one. Make another finish the default first, then come back.</p>
-  <a href="{% url 'dashboard:manage_list' section.slug %}" class="mt-8 inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold transition-colors hover:border-brass">Back to {{ section.title|lower }}</a>
+  <a href="{% url 'dashboard:manage_list' section.slug %}" class="mt-8 inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold hover:border-brass press">Back to {{ section.title|lower }}</a>
   {% else %}
   <h1 class="mt-6 text-heading font-extrabold font-stretch-112%">Delete {{ item }}?</h1>
   <p class="mt-4 text-lead text-muted">It will disappear from the site straight away. This can't be undone.</p>
@@ -20,9 +20,9 @@
   <div class="mt-8 flex flex-wrap gap-3">
     <form method="post">
       {% csrf_token %}
-      <button type="submit" class="min-h-13 rounded-full bg-error px-6 font-bold text-bg transition-colors hover:bg-ink">Yes, delete it</button>
+      <button type="submit" class="min-h-13 rounded-full bg-error px-6 font-bold text-bg hover:bg-ink press">Yes, delete it</button>
     </form>
-    <a href="{% url 'dashboard:manage_list' section.slug %}" class="inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold transition-colors hover:border-brass">Cancel</a>
+    <a href="{% url 'dashboard:manage_list' section.slug %}" class="inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold hover:border-brass press">Cancel</a>
   </div>
   {% endif %}
 </div>

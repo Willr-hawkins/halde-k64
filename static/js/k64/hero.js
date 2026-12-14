@@ -12,13 +12,13 @@ import { addControls } from "./controls.js";
 import { addLighting } from "./lighting.js";
 import { createFinishTransition } from "./materials.js";
 import { createGrinder } from "./model/grinder.js";
-import { damp, ease, prefersReducedMotion } from "./motion.js";
+import { DRIFT, damp, easeOut, ENTER_SECONDS, prefersReducedMotion } from "./motion.js";
 import { createStage } from "./stage.js";
 import { pauseWhenHidden } from "./support.js";
 
 const PIVOT_HEIGHT = 2.2; // tilt around the middle of the grinder, not its feet
 const TILT = { turn: 0.22, lean: 0.07 }; // maximum tilt in radians
-const RISE = { distance: 0.5, seconds: 0.8 };
+const RISE = { distance: 0.5, seconds: ENTER_SECONDS };
 
 export function startHero({ container, events, data, initialFinish, rise = true, onReady }) {
   const stage = createStage(container);
@@ -64,11 +64,11 @@ export function startHero({ container, events, data, initialFinish, rise = true,
       grinder.group.rotation.y += delta * ((Math.PI * 2) / 75); // one turn every 75 seconds
     }
 
-    tilt.rotation.y = damp(tilt.rotation.y, pointer.x * TILT.turn, 4, delta);
-    tilt.rotation.x = damp(tilt.rotation.x, pointer.y * TILT.lean, 4, delta);
+    tilt.rotation.y = damp(tilt.rotation.y, pointer.x * TILT.turn, DRIFT, delta);
+    tilt.rotation.x = damp(tilt.rotation.x, pointer.y * TILT.lean, DRIFT, delta);
 
     riseTime = Math.min(RISE.seconds, riseTime + delta);
-    const risen = ease(riseTime / RISE.seconds);
+    const risen = easeOut(riseTime / RISE.seconds);
     tilt.position.y = PIVOT_HEIGHT - RISE.distance * (1 - risen);
     lighting.contactShadow.material.opacity = risen;
   });

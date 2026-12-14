@@ -8,7 +8,7 @@
 {% if oob %}
 <a id="waitlist-export" hx-swap-oob="true"
     href="{% url 'dashboard:waitlist_export' %}{% if query_string %}?{{ query_string }}{% endif %}"
-    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass">
+    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold hover:border-brass press">
     Export CSV <span aria-hidden="true">↓</span>
 </a>
 {% endif %}
@@ -39,7 +39,7 @@
     <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}"
         hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.previous_page_number }}"
         hx-target="#waitlist-results" hx-push-url="true" hx-indicator="#waitlist-results"
-        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass"><span
+        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass press"><span
             aria-hidden="true">←</span>&nbsp;Previous</a>
     {% else %}<span></span>{% endif %}
     <span class="font-mono text-caption text-muted">PAGE {{ page.number }} OF {{ page.paginator.num_pages }}</span>
@@ -47,7 +47,7 @@
     <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}"
         hx-get="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page.next_page_number }}"
         hx-target="#waitlist-results" hx-push-url="true" hx-indicator="#waitlist-results"
-        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass">Next&nbsp;<span
+        class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 hover:border-brass press">Next&nbsp;<span
             aria-hidden="true">→</span></a>
     {% else %}
     <span></span>

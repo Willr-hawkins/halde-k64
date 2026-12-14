@@ -25,11 +25,11 @@
       </div>
 
       {% if grinder_data.finishes %}
-      <div class="flex items-center gap-4 motion-safe:animate-rise motion-safe:[animation-delay:150ms]">
+      <div class="flex items-center gap-4 motion-safe:animate-rise motion-safe:[animation-delay:100ms]">
         <div role="group" aria-label="Finish" class="flex items-center gap-3">
           {% for finish in grinder_data.finishes %}
           <button type="button" data-finish-swatch="{{ finish.slug }}" aria-pressed="{% if finish.is_default %}true{% else %}false{% endif %}" aria-label="{{ finish.name }} finish"
-                  class="grid size-11 place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-shadow hover:ring-line-strong aria-pressed:ring-brass">
+                  class="grid size-11 place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg hover:ring-line-strong aria-pressed:ring-brass press">
             <svg viewBox="0 0 40 40" class="size-10" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="{{ finish.body_colour }}"></circle></svg>
           </button>
           {% endfor %}
@@ -40,10 +40,10 @@
     </div>
 
     <div class="relative mt-section-head flex flex-wrap items-end justify-between gap-section-gap">
-      <h1 id="hero-heading" class="max-w-3xl flex-[1_1_32rem] text-balance text-display font-extrabold font-stretch-112% motion-safe:animate-rise motion-safe:[animation-delay:250ms]">
+      <h1 id="hero-heading" class="max-w-3xl flex-[1_1_32rem] text-balance text-display font-extrabold font-stretch-112% motion-safe:animate-rise motion-safe:[animation-delay:200ms]">
         {{ product.tagline|default:"Every particle, accounted for." }}
       </h1>
-      <div class="flex max-w-md flex-[1_1_20rem] flex-col gap-5 motion-safe:animate-rise motion-safe:[animation-delay:350ms]">
+      <div class="flex max-w-md flex-[1_1_20rem] flex-col gap-5 motion-safe:animate-rise motion-safe:[animation-delay:300ms]">
         <p class="text-lead text-muted">{{ product.summary|default:"A single-dose flat-burr grinder for people who weigh their beans and taste the difference." }}</p>
         <ul class="flex flex-wrap gap-2 font-mono text-label">
           <li class="rounded-full border border-line-strong px-3.5 py-2">64 mm flat burrs</li>

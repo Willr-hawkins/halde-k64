@@ -17,7 +17,7 @@
                 data-name="{{ method.name }}"
                 data-description="{{ method.grind_description }}"
                 aria-pressed="{% if method == default_method %}true{% else %}false{% endif %}"
-                class="min-h-11 rounded-full border border-line-strong px-4.5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">
+                class="min-h-11 rounded-full border border-line-strong px-4.5 text-nav font-semibold hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg press">
           {{ method.name }}
         </button>
         {% endfor %}

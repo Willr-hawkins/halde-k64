@@ -10,7 +10,7 @@
     <p class="mt-2 max-w-xl text-muted">{{ section.description }}</p>
   </div>
   {% if section.can_add %}
-  <a href="{% url 'dashboard:manage_add' section.slug %}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-brass px-5 text-nav font-semibold text-bg transition-colors hover:bg-ink">
+  <a href="{% url 'dashboard:manage_add' section.slug %}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-brass px-5 text-nav font-semibold text-bg hover:bg-ink press">
     <span aria-hidden="true">+</span> Add {{ section.singular }}
   </a>
   {% endif %}

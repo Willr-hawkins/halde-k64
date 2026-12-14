@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { createFraming } from "./framing.js";
 import { addLighting } from "./lighting.js";
 import { ANCHORS, createGrinder } from "./model/grinder.js";
-import { clamp, damp, ease } from "./motion.js";
+import { clamp, damp, ease, FOLLOW } from "./motion.js";
 import { createStage } from "./stage.js";
 import { pauseWhenHidden } from "./support.js";
 
@@ -52,7 +52,7 @@ export function startInside({ section, container, data, initialFinish, scrollPro
 
   stage.onFrame((delta) => {
     const target = reducedMotion ? 1 : scrollProgress();
-    progress = reducedMotion ? 1 : damp(progress, target, 8, delta);
+    progress = reducedMotion ? 1 : damp(progress, target, FOLLOW, delta);
 
     // Each part moves during its own slice of the scroll, lined up with its card
     const timings = partTimings();

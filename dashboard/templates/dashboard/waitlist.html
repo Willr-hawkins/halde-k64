@@ -6,7 +6,7 @@
 <div class="flex flex-wrap items-end justify-between gap-4">
   <h1 class="text-heading font-extrabold font-stretch-112%">Waitlist</h1>
   <a id="waitlist-export" href="{% url 'dashboard:waitlist_export' %}{% if query_string %}?{{ query_string }}{% endif %}"
-     class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass">
+     class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-nav font-semibold hover:border-brass press">
     Export CSV <span aria-hidden="true">↓</span>
   </a>
 </div>
@@ -40,7 +40,7 @@
     </select>
   </div>
   {# Only needed without JavaScript; HTMX updates as you go #}
-  <noscript><button type="submit" class="min-h-11 rounded-full bg-brass px-5 font-semibold text-bg">Apply</button></noscript>
+  <noscript><button type="submit" class="min-h-11 rounded-full bg-brass px-5 font-semibold text-bg hover:bg-ink press">Apply</button></noscript>
 </form>
 
 <div id="waitlist-results" aria-live="polite" class="mt-8 transition-opacity [&.htmx-request]:opacity-50">

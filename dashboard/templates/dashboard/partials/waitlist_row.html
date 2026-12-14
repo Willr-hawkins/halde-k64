@@ -19,12 +19,12 @@
             hx-post="{% url 'dashboard:waitlist_resend' signup.pk %}" hx-target="#signup-{{ signup.pk }}" hx-swap="outerHTML"
             hx-disabled-elt="find button">
         {% csrf_token %}
-        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 text-small transition-colors hover:border-brass disabled:opacity-60">
+        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 text-small hover:border-brass disabled:opacity-60 press">
           Resend<span class="sr-only"> confirmation to {{ signup.email }}</span>
         </button>
       </form>
       {% endif %}
-      <a href="{% url 'dashboard:waitlist_remove' signup.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small transition-colors hover:border-error hover:text-error">
+      <a href="{% url 'dashboard:waitlist_remove' signup.pk %}" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-small hover:border-error hover:text-error press">
         Remove<span class="sr-only"> {{ signup.email }}</span>
       </a>
     </div>

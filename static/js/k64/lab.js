@@ -6,7 +6,7 @@ import { addControls } from "./controls.js";
 import { addLighting } from "./lighting.js";
 import { createFraming } from "./framing.js";
 import { createGrinder } from "./model/grinder.js";
-import { damp, ease, prefersReducedMotion } from "./motion.js";
+import { damp, ease, FOLLOW, prefersReducedMotion } from "./motion.js";
 import { createStage } from "./stage.js";
 import { pauseWhenHidden } from "./support.js";
 
@@ -39,7 +39,7 @@ export function startLab(container) {
   });
 
   stage.onFrame((delta) => {
-    amount = prefersReducedMotion() ? target : damp(amount, target, 6, delta);
+    amount = prefersReducedMotion() ? target : damp(amount, target, FOLLOW, delta);
     const eased = ease(amount);
     grinder.setExplode(eased);
     frameGrinder(eased); // pull back and re-centre so every part stays in shot

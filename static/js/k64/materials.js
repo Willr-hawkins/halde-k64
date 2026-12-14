@@ -7,6 +7,8 @@
 
 import * as THREE from "three";
 
+import { FOLLOW } from "./motion.js";
+
 /*
   A greyscale texture drawn pixel by pixel. paint(x, y) returns 0 (black) to 1 (white).
   Used as bump and roughness maps, which read brightness as height or roughness.
@@ -79,7 +81,7 @@ function setFinishValues(materials, values) {
   Eases the body and logo from one finish to the next instead of snapping.
   Call set(finish) when a swatch is picked and update(delta) every frame.
 */
-export function createFinishTransition(materials, { speed = 8 } = {}) {
+export function createFinishTransition(materials, { speed = FOLLOW } = {}) {
   const target = {
     body: new THREE.Color(),
     logo: new THREE.Color(),

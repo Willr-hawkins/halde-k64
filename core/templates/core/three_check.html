@@ -26,7 +26,7 @@
   <div class="mt-6 flex flex-wrap items-center justify-between gap-6">
     <div role="group" aria-label="Finish" class="flex flex-wrap gap-3">
       {% for finish in grinder_data.finishes %}
-      <button type="button" data-finish="{{ finish.slug }}" aria-pressed="false" class="min-h-11 rounded-full border border-line-strong px-5 text-nav font-semibold transition-colors hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg">{{ finish.name }}</button>
+      <button type="button" data-finish="{{ finish.slug }}" aria-pressed="false" class="min-h-11 rounded-full border border-line-strong px-5 text-nav font-semibold hover:border-brass aria-pressed:border-brass aria-pressed:bg-brass aria-pressed:text-bg press">{{ finish.name }}</button>
       {% endfor %}
     </div>
 

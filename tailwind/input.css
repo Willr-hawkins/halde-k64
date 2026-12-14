@@ -130,7 +130,15 @@
   --radius-card: 1.25rem;             /* 20px */
 
   /* ---------- Motion ---------- */
-  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* One system for all motion: see docs/ANIMATION_PLAN.md */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);      /* arriving, responding, settling: almost everything */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* scrubbed by scroll: matches ease() in motion.js */
+
+  /* Every transition-* utility uses these unless a duration-* class says otherwise */
+  --default-transition-duration: 200ms;            /* "fast": hover and press */
+  --default-transition-timing-function: var(--ease-out);
+
+  --animate-rise: rise 0.7s var(--ease-out) both;  /* "enter" */
 
   @keyframes rise {
     from {
@@ -160,9 +168,49 @@
     outline-offset: 3px;
   }
 
+  /*
+    Every link and button eases its colour changes the same way, and dips
+    slightly while pressed. Pill buttons add the `press` utility for a small
+    squeeze instead. :where() keeps these at zero specificity, so any
+    utility class on the element still wins.
+  */
+  :where(a, button) {
+    transition-property: color, background-color, border-color, text-decoration-color, box-shadow, opacity, transform;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--ease-out);
+  }
+
+  :where(a, button):not(:disabled):active {
+    opacity: 0.75;
+  }
+
   ::selection {
     background-color: var(--color-brass);
     color: var(--color-bg);
+  }
+}
+
+/* ---------- Utilities ---------- */
+
+/*
+  Press feedback for pill buttons, swatches and chips: a quick squeeze while
+  held. Brings its own transition, so don't combine with transition-colors.
+  Reduced motion keeps the colour changes but drops the squeeze.
+*/
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--ease-out);
+
+  &:not(:disabled):active {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled):active {
+      transform: none;
+    }
   }
 }
 
@@ -212,6 +260,6 @@
 }
 
 ::view-transition-group(*) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-duration: 0.5s; /* "move" */
+  animation-timing-function: var(--ease-out);
 }

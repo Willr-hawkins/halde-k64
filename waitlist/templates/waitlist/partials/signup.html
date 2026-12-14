@@ -28,7 +28,7 @@
                {% if form.email.errors %}aria-invalid="true" aria-describedby="waitlist-email-error"{% endif %}
                class="min-h-13 flex-[1_1_14rem] rounded-full border border-field bg-panel px-4.5 text-body text-ink placeholder:text-muted focus:border-brass aria-invalid:border-error">
         <button type="submit"
-                class="min-h-13 rounded-full bg-brass px-6.5 text-body font-bold text-bg transition-colors hover:bg-ink disabled:cursor-wait disabled:opacity-70">
+                class="min-h-13 rounded-full bg-brass px-6.5 text-body font-bold text-bg hover:bg-ink disabled:cursor-wait disabled:opacity-70 press">
           <span class="group-[.htmx-request]:hidden">Reserve yours</span>
           <span class="hidden group-[.htmx-request]:inline">Reserving…</span>
         </button>
@@ -43,7 +43,7 @@
       <legend class="mb-2.5 font-mono text-caption text-muted">PREFERRED FINISH (OPTIONAL)</legend>
       <div class="flex flex-wrap gap-2">
         {% for choice in form.preferred_finish %}
-        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-nav transition-colors hover:border-brass has-checked:border-brass has-checked:text-brass has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-brass">
+        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 text-nav hover:border-brass has-checked:border-brass has-checked:text-brass has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-brass press">
           <input type="radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}" data-finish-choice="{{ choice.data.value.instance.slug|default:'' }}"
                  {% if choice.data.selected %}checked{% endif %} class="sr-only">
           {% if choice.data.value %}

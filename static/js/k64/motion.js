@@ -1,6 +1,14 @@
 /*
   Small motion helpers shared by the 3D scenes, the exploded view and the grind dial.
+  The numbers here match the CSS motion tokens: see docs/ANIMATION_PLAN.md.
 */
+
+// How quickly things catch up with what they follow, for damp()
+export const FOLLOW = 8; // scroll position, finish changes: responsive but never jumpy
+export const DRIFT = 4; // the hero's lean towards the pointer: deliberately lazy
+
+// "enter" in the CSS (700 ms): the hero grinder rising in, to match the headline text
+export const ENTER_SECONDS = 0.7;
 
 export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,8 +25,15 @@ export function clamp(value, min = 0, max = 1) {
 }
 
 // Ease in and out: slow start, fast middle, slow end. Takes and returns 0 to 1.
+// For motion scrubbed by scroll, where the part is both leaving and arriving (CSS --ease-in-out).
 export function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// Ease out: fast start, gentle landing. Takes and returns 0 to 1.
+// For things arriving on their own, like the hero rise (close to CSS --ease-out).
+export function easeOut(t) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 /*

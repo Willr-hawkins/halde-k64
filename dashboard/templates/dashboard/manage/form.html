@@ -31,8 +31,8 @@
     {% endif %}
 
     <div class="flex flex-wrap gap-3 pt-2">
-      <button type="submit" class="min-h-13 rounded-full bg-brass px-6 font-bold text-bg transition-colors hover:bg-ink">{% if item %}Save changes{% else %}Add {{ section.singular }}{% endif %}</button>
-      <a href="{% url 'dashboard:manage_list' section.slug %}" class="inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold transition-colors hover:border-brass">Cancel</a>
+      <button type="submit" class="min-h-13 rounded-full bg-brass px-6 font-bold text-bg hover:bg-ink press">{% if item %}Save changes{% else %}Add {{ section.singular }}{% endif %}</button>
+      <a href="{% url 'dashboard:manage_list' section.slug %}" class="inline-flex min-h-13 items-center rounded-full border border-line-strong px-6 font-semibold hover:border-brass press">Cancel</a>
     </div>
   </form>
 

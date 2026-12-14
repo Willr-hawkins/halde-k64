@@ -30,7 +30,7 @@
       <a href="{% url 'core:home' %}" class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-brass">View site <span aria-hidden="true" class="ml-1">↗</span></a>
       <form action="{% url 'dashboard:logout' %}" method="post">
         {% csrf_token %}
-        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 transition-colors hover:border-brass">Log out</button>
+        <button type="submit" class="min-h-11 rounded-full border border-line-strong px-4 hover:border-brass press">Log out</button>
       </form>
     </div>
     {% endif %}
