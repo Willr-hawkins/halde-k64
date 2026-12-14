@@ -9,7 +9,7 @@
   <div class="mx-auto max-w-page px-section-x pb-section-y lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-section-gap">
 
     {# Sticky stage: the top 60% of the screen on phones (cards slide up under it), the full height beside the cards on desktop #}
-    <div class="sticky top-0 z-10 h-[60svh] bg-bg lg:z-0 lg:h-svh lg:self-start lg:bg-transparent">
+    <div data-inside-sticky class="sticky top-0 z-10 h-[60svh] bg-bg lg:z-0 lg:h-svh lg:self-start lg:bg-transparent">
       {# Phones: cards fade out as they slide under the grinder, instead of being cut off by a hard edge #}
       <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-full h-10 bg-linear-to-b from-bg to-transparent lg:hidden"></div>
       <div data-inside-stage role="img" aria-label="The Halde K64, coming apart part by part as you scroll"
@@ -31,7 +31,8 @@
     {# Phones: cards sit close together so the space under the grinder is never empty. Desktop: one card at a time, centred. #}
     <ol data-inside-track class="relative z-0 flex flex-col gap-[6svh] pt-[6svh] pb-[22svh] lg:gap-[40svh] lg:pt-[45svh] lg:pb-[45svh]">
       {% for part in parts %}
-      <li data-part-card="{{ part.key }}" class="rounded-card border border-line bg-bg p-6 transition-colors duration-300 data-active:border-brass">
+      {# data-behind (phones): the card has slid fully behind the grinder, so it's made transparent and can't show above it, behind the status bar #}
+      <li data-part-card="{{ part.key }}" class="rounded-card border border-line bg-bg p-6 transition-colors duration-300 data-active:border-brass max-lg:data-behind:opacity-0">
         <p class="font-mono text-label tracking-label text-brass">{{ part.number|stringformat:"02d" }} · {{ part.get_key_display|upper }}</p>
         <h3 class="mt-2 text-title font-bold">{{ part.title }}</h3>
         <p class="mt-2 text-muted">{{ part.blurb }}</p>

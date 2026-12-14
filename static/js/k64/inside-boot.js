@@ -13,6 +13,7 @@ if (section) {
   const data = JSON.parse(document.getElementById("grinder-data").textContent);
   const track = section.querySelector("[data-inside-track]");
   const stageElement = section.querySelector("[data-inside-stage]");
+  const sticky = section.querySelector("[data-inside-sticky]");
   const cards = [...section.querySelectorAll("[data-part-card]")];
   const desktop = window.matchMedia("(min-width: 64rem)");
 
@@ -26,13 +27,17 @@ if (section) {
     return clamp((readingLine() - rect.top) / rect.height);
   }
 
-  // Mark the card nearest the reading line as active
+  // Mark the card nearest the reading line as active. On phones, also mark
+  // cards that have slid fully behind the sticky grinder, so the CSS can hide
+  // them: otherwise they'd show above it, behind the status bar.
   function highlightCard() {
     const line = readingLine();
+    const stageBottom = desktop.matches ? -Infinity : sticky.getBoundingClientRect().bottom;
     let nearest = null;
     let nearestDistance = Infinity;
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
+      card.toggleAttribute("data-behind", rect.bottom <= stageBottom);
       const distance = Math.abs(rect.top + rect.height / 2 - line);
       if (distance < nearestDistance) {
         nearest = card;

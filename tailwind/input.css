@@ -162,6 +162,15 @@
     }
   }
 
+  /*
+    Nothing may widen the page: stops iOS Safari letting the whole page slide
+    sideways. `clip` rather than `hidden`, so the sticky grinders still stick.
+  */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   /* Visible focus for keyboard users: brass ring, clear of the element */
   :focus-visible {
     outline: 2px solid var(--color-brass);
