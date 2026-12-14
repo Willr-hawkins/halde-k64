@@ -39,6 +39,21 @@ class TestLists:
         assert response.status_code == 200
         assert len(response.context["items"]) == 1
 
+    @pytest.mark.parametrize("section, expected", [
+        ("finishes", "Bone"),
+        ("parts", "One press clears the chamber."),
+        ("specs", "64 mm flat"),
+        ("brew-methods", "250 µm"),
+    ])
+    def test_each_row_shows_its_summary_not_the_edit_form(self, staff_client, section, expected, make_finish, make_part, make_spec, make_brew_method):
+        make_finish(name="Bone", slug="bone")
+        make_part(title="One press clears the chamber.")
+        make_spec(label="Burrs", value="64 mm flat")
+        make_brew_method(name="Espresso")
+        response = staff_client.get(reverse("dashboard:manage_list", args=[section]))
+        assertContains(response, expected)
+        assertNotContains(response, "Save changes")
+
     def test_unknown_section_is_a_404(self, staff_client):
         assert staff_client.get("/dashboard/teapots/").status_code == 404
 
